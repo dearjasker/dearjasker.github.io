@@ -1,0 +1,27 @@
+{{ define "main" }}
+<article class="article">
+  <div class="page-head">
+    <p class="eyebrow">华东师范大学 · 选课</p>
+    <h1>{{ .Title }}</h1>
+    <p class="deck">输入课程人数上限和预选人数，计算参考意愿值。</p>
+  </div>
+  <form class="wish-form" id="wish-form">
+    <div class="wish-fields">
+      <label>人数上限 α
+        <input id="capacity" type="number" inputmode="numeric" min="1" step="1" required>
+      </label>
+      <label>预选人数 β
+        <input id="applicants" type="number" inputmode="numeric" min="0" step="1" required>
+      </label>
+    </div>
+    <button class="pill" type="submit">计算参考值</button>
+    <output id="wish-result" for="capacity applicants" aria-live="polite"></output>
+  </form>
+  <div class="prose">
+    <h2>参考公式</h2>
+    <p>\[\frac{5(2\beta-\alpha)\ln(\beta-\alpha)}{\alpha}\]</p>
+    <p>仅供参考。配图注明该公式不适用于图中所指的选课轮次。预选人数须大于人数上限，公式才有定义。</p>
+  </div>
+</article>
+<script src="{{ "js/course-wish.js" | relURL }}" defer></script>
+{{ end }}
