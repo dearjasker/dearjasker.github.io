@@ -14,3 +14,13 @@
   width: 180px;
   border-radius: 0;
 }
+
+html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .prose img[src$="/yike-wechat.jpg"] {
+    mix-blend-mode: multiply;
+  }
+}
