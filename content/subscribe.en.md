@@ -8,7 +8,7 @@ Add the [RSS feed](../index.xml) to your preferred feed reader to follow new art
 
 ## WeChat
 
-WeChat public account: **亦课**.
+![QR code for the WeChat public account 亦课](../../images/yike-wechat.jpg)
 
 ## Contact
 
