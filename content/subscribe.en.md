@@ -8,9 +8,9 @@ Add the [RSS feed](../index.xml) to your preferred feed reader to follow new art
 
 ## WeChat
 
-A WeChat public account link will be added once the account details are confirmed.
+WeChat public account: **亦课**.
 
 ## Contact
 
-Public contact details have not been configured yet. They will be added after confirmation.
+Email: [dearjasker@gmail.com](mailto:dearjasker@gmail.com)
 
