@@ -12,5 +12,7 @@ Add the [RSS feed](../index.xml) to your preferred feed reader to follow new art
 
 ## Contact
 
+East China Normal University · Mathematics and Applied Mathematics · Undergraduate, 2026 entry cohort
+
 Email: [dearjasker@gmail.com](mailto:dearjasker@gmail.com)
 

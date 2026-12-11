@@ -24,3 +24,12 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
     mix-blend-mode: multiply;
   }
 }
+
+.hero { border-bottom: 1px solid var(--line); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .orb {
+    rotate: var(--orb-rotation, 0deg);
+    translate: var(--orb-x, 0px) var(--orb-y, 0px);
+    transition: rotate 240ms ease-out, translate 240ms ease-out;
+  }
+}

@@ -12,5 +12,7 @@ title = "订阅与联系"
 
 ## 联系方式
 
+华东师范大学 · 数学与应用数学 · 2026级本科生
+
 邮箱：[dearjasker@gmail.com](mailto:dearjasker@gmail.com)
 
