@@ -25,5 +25,10 @@ form.addEventListener('submit', (event) => {
   }
 
   const score = 5 * (1 + 2 * (difference / alpha)) * Math.log(difference);
+  if (score > 100) {
+    result.value = '理论所需意愿值已超过上限，建议全部投入。';
+    return;
+  }
+
   result.value = '参考意愿值：' + format.format(score);
 });
