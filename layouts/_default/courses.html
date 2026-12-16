@@ -2,22 +2,12 @@
 {{ $zh := eq .Lang "zh" }}
 <section class="page-head">
   <h1>{{ .Title }}</h1>
-  {{ if not (in .Site.BaseURL "127.0.0.1") }}<p><a href="http://127.0.0.1:1314{{ .RelPermalink }}">{{ if $zh }}在本机打开已采集的课表{{ else }}Open the captured course list on this computer{{ end }} ↗</a></p>{{ end }}
   <p class="deck">{{ if $zh }}下方标明数据来源和采集时间。{{ else }}See the data source and capture time below.{{ end }}</p>
   <a class="text-link" target="_blank" rel="noopener" href="https://byyt.ecnu.edu.cn/student/for-std/lesson-search/index/1069561">{{ if $zh }}使用华东师大账号查询（新标签页）{{ else }}Search with your ECNU account (new tab){{ end }} ↗</a>
 </section>
 <details class="wish-form course-guide" open>
   <summary>{{ if $zh }}从教务系统获取课程{{ else }}Get courses from the university portal{{ end }}</summary>
   <p><a href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper.zip" | fingerprint).RelPermalink }}" download>{{ if $zh }}下载课程采集扩展 ZIP{{ else }}Download the course capture extension ZIP{{ end }} ↓</a></p>
-  {{ if not (in .Site.BaseURL "127.0.0.1") }}
-  <details><summary>{{ if $zh }}在自己的电脑上启动课程接收服务{{ else }}Start the course receiver on your computer{{ end }}</summary>
-    <p>{{ if $zh }}下载网站源码，安装 Hugo 和 Python 3，在源码目录打开两个终端分别运行以下命令。保持两个终端运行，再使用上方链接打开课程表。{{ else }}Download the site source and install Hugo and Python 3. Run these commands in separate terminals from the source folder. Leave both running and open the local course list above.{{ end }}</p>
-    <p><a href="https://github.com/dearjasker/dearjasker.github.io/archive/refs/heads/main.zip">{{ if $zh }}下载网站源码{{ else }}Download site source{{ end }}</a></p>
-    <pre>hugo --baseURL http://127.0.0.1:1314/
-python3 -m http.server 1314 --bind 127.0.0.1 --directory public</pre>
-    <pre>python3 scripts/receive-courses.py public</pre>
-  </details>
-  {{ end }}
   <ol>
     <li>{{ if $zh }}下载后解压 ZIP。保留解压出的 course-table-helper 文件夹。{{ else }}Download and unzip the ZIP. Keep the extracted course-table-helper folder.{{ end }}</li>
     <li>{{ if $zh }}在 Edge 地址栏输入 <code>edge://extensions/</code>，打开「开发人员模式」，点击「加载解压缩的扩展」，选择含有 manifest.json 的文件夹。{{ else }}Enter <code>edge://extensions/</code> in Edge. Turn on Developer mode, click Load unpacked, and select the folder containing manifest.json.{{ end }}</li>
@@ -26,8 +16,7 @@ python3 -m http.server 1314 --bind 127.0.0.1 --directory public</pre>
     <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 Edge 里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in Edge.{{ end }}</li>
     <li>{{ if $zh }}扩展显示 PAGE 后，刷新本页查看本次采集的记录。若显示 ERR，将鼠标移到图标上查看错误。{{ else }}When the extension shows PAGE, refresh this page to see the captured records. If you see ERR, hover over the extension icon for details.{{ end }}</li>
   </ol>
-  <p>{{ if $zh }}升级到 0.1.1 时，请同时更新并重启本机接收器，再在 Edge 扩展管理页对 ECNU Course Table Helper 点击「重新加载」。每次只选一个学期，清空其他筛选，点击教务页「查询」，打开扩展面板，点击「采集当前学期」，看到「…」表示正在采集，等状态变为 PAGE。所需学期全部查询完成后刷新本地查询页。{{ else }}For version 0.1.1, update and restart the local receiver, then click Reload for ECNU Course Table Helper on the Edge Extensions page. Select one term at a time, clear other filters, run the portal query, open the extension panel, and click the capture button. The … badge means capture is running. Wait for PAGE before switching terms. Refresh the local query page after all required terms finish.{{ end }}</p>
-  <p>{{ if $zh }}出现 ERR 时，把鼠标停在扩展图标上查看原因。若提示本地接收器拒绝数据，确认本地接收服务在运行。若提示页数或条数不符，本次结果不会覆盖快照。若提示以 JSON 字段开头，请先重载正式版本。{{ else }}If you see ERR, hover over the extension icon for details. A receiver error requires a running local receiver. A page or record count mismatch leaves the snapshot in place. If the message lists JSON fields, reload the release version.{{ end }}</p>
+  <p>{{ if $zh }}请使用扩展 0.2.0 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.2.0 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
   <p>{{ if $zh }}采集结果会保存在本机。以后打开此页即可查看上次的数据，需要更新时再采集。{{ else }}Your last capture is saved on this computer. Reopen this page to view it, and capture again when you want fresh data.{{ end }}</p>
 </details>
 <section class="wish-form courses">

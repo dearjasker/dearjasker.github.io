@@ -195,10 +195,7 @@ for (const [select] of options) {
 }
 refreshFilters();
 
-// Load the most recently saved local snapshot.
-fetch(status.dataset.snapshot, { cache: 'no-store' })
-  .then(response => response.ok ? response.json() : null)
-  .then(snapshot => {
+function applySnapshot(snapshot) {
     if (!snapshot || snapshot.courses.length === 0) return;
     courses = snapshot.courses;
     const time = new Date(snapshot.capturedAt).toLocaleString(document.documentElement.lang);
@@ -215,7 +212,7 @@ fetch(status.dataset.snapshot, { cache: 'no-store' })
       sections.add(identity);
     }
     const totals = Object.entries(termTotals);
-    const complete = valid && totals.length === 2 && sectionsByTerm.size === 2 &&
+    const complete = valid && totals.length >= 2 && sectionsByTerm.size === totals.length &&
       totals.every(([semester, total]) =>
         Number.isSafeInteger(total) && total > 0 && sectionsByTerm.get(semester)?.size === total
       );
@@ -225,5 +222,14 @@ fetch(status.dataset.snapshot, { cache: 'no-store' })
         : 'Incomplete snapshot · Current and next term totals not verified · Captured ' + time;
     }
     refreshFilters();
-  })
-  .catch(() => {});
+}
+window.addEventListener('ecnu-courses', event => {
+  try { applySnapshot(JSON.parse(event.detail)); } catch { /* Ignore invalid snapshots. */ }
+});
+window.dispatchEvent(new Event('ecnu-request-courses'));
+if (location.hostname === '127.0.0.1') {
+  fetch(status.dataset.snapshot, {cache: 'no-store'})
+    .then(response => response.ok ? response.json() : null)
+    .then(applySnapshot)
+    .catch(() => {});
+}
