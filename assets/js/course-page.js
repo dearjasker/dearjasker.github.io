@@ -132,7 +132,10 @@ for (const [select] of options) {
   const label = select.closest('label');
   const labelText = label.textContent.trim();
   toggle.setAttribute('aria-label', labelText);
-  label.after(wrapper);
+  const field = document.createElement('div');
+  field.className = 'course-filter-field';
+  label.before(field);
+  field.append(label, wrapper);
   wrapper.append(toggle, panel);
   panel.append(query, list);
   select.hidden = true;

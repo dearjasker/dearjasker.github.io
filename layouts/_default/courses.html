@@ -33,7 +33,7 @@ python3 -m http.server 1314 --bind 127.0.0.1 --directory public</pre>
 <section class="wish-form courses">
   <p>{{ if $zh }}打开筛选下拉框即可搜索选项。选择「不限」可取消该项筛选。{{ else }}Open a filter to search its options. Select All to clear that filter.{{ end }}</p>
   <div class="wish-fields">
-    <label>{{ if $zh }}课程名、课程代码、教学班、教师或地点{{ else }}Course name, code, section, instructor or location{{ end }}<input id="course-search" type="search"></label>
+    <label class="course-keyword">{{ if $zh }}课程名、课程代码、教学班、教师或地点{{ else }}Course name, code, section, instructor or location{{ end }}<input id="course-search" type="search"></label>
     <label>{{ if $zh }}开课院系{{ else }}Department{{ end }}<select id="course-dept"></select></label>
     <label>{{ if $zh }}学期{{ else }}Term{{ end }}<select id="course-term"></select></label>
     <label>{{ if $zh }}授课教师{{ else }}Instructor{{ end }}<select id="course-teacher"></select></label>

@@ -105,8 +105,16 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
 .course-results :is(th, td):first-child { min-width: 48px; color: var(--muted); }
 .course-results td:nth-child(4) { min-width: 168px; font-weight: 600; }
 
-.courses .wish-fields { row-gap: 8px; }
-.course-select { position: relative; grid-column: 1 / -1; margin-bottom: 8px; }
+.courses .wish-fields { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 0; }
+.courses .course-keyword { grid-column: span 2; }
+.course-filter-field { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.courses .wish-fields label { font-size: 13px; gap: 4px; }
+.courses .wish-fields input, .courses .wish-fields select { padding: 7px 10px; min-height: 38px; font-size: 14px; }
+.courses > p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.courses > p:last-child { margin: 12px 0 0; }
+@media(max-width: 760px) { .courses .wish-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media(max-width: 480px) { .courses .wish-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.course-select { position: relative; min-width: 0; }
 .course-select > button, .course-select-panel {
   width: 100%;
   border: 1px solid var(--line);
@@ -116,7 +124,8 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
 }
 .course-select > button {
   display: flex; align-items: center; justify-content: space-between;
-  min-height: 42px; padding: 9px 12px; cursor: pointer; text-align: left;
+  min-height: 38px; padding: 7px 10px; cursor: pointer; text-align: left;
+  font-size: 14px; overflow-wrap: anywhere;
 }
 .course-select > button::after { content: "⌄"; margin-left: 8px; }
 .course-select-panel {
