@@ -206,12 +206,13 @@ fetch(status.dataset.snapshot, { cache: 'no-store' })
     const termTotals = snapshot.termTotals ?? {};
     const sectionsByTerm = new Map();
     let valid = !snapshot.partial;
-    for (const [semester, , , , capacity, enrollment, section] of courses) {
+    for (const [semester, , , , capacity, enrollment, section, , , , , recordId] of courses) {
+      const identity = recordId || section;
       if (!section || !/^\d+$/.test(capacity) || !/^\d+$/.test(enrollment)) valid = false;
       if (!sectionsByTerm.has(semester)) sectionsByTerm.set(semester, new Set());
       const sections = sectionsByTerm.get(semester);
-      if (sections.has(section)) valid = false;
-      sections.add(section);
+      if (sections.has(identity)) valid = false;
+      sections.add(identity);
     }
     const totals = Object.entries(termTotals);
     const complete = valid && totals.length === 2 && sectionsByTerm.size === 2 &&

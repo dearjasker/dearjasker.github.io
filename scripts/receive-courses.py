@@ -37,11 +37,13 @@ class Handler(BaseHTTPRequestHandler):
             headers = [re.sub(r"\s+", "", cell) for cell in header]
             positions = [next(headers.index(name) for name in names if name in headers)
                          for names in aliases]
-            optional = ("教学班", "学分", "授课教师", "时间地点", "教学班名称")
+            optional = ("教学班", "学分", "授课教师", "时间地点", "教学班名称", "教务记录ID")
             extra = [headers.index(name) if name in headers else None for name in optional]
             courses = [[semester, *(row[index] for index in positions),
                         *(row[index] if index is not None else "" for index in extra)]
                        for row in records]
+            if any(row[11] and not re.fullmatch(r"[0-9]+", row[11]) for row in courses):
+                raise ValueError()
             if not courses or any(not all(row[1:6]) or
                                   not all(re.fullmatch(r"[0-9]{1,9}", count) for count in row[4:6])
                                   for row in courses):
@@ -71,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 records.extend(page)
                 expected += len(page)
-            if len(records) == batch["total"] and len({row[6] for row in records if row[6]}) == len(records):
+            if len(records) == batch["total"] and len({(row[11] if len(row) > 11 and row[11] else row[6]) for row in records if row[6]}) == len(records):
                 totals[key] = batch["total"]
                 merged.extend(records)
 
