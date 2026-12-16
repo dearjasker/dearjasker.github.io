@@ -33,3 +33,101 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
     transition: rotate 240ms ease-out, translate 240ms ease-out;
   }
 }
+
+.courses select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+.courses details { margin-top: 12px; }
+.course-results { margin-bottom: 64px; }
+
+.course-guide { margin-bottom: 20px; }
+.course-guide summary { cursor: pointer; font-weight: 600; }
+.course-guide li + li { margin-top: 8px; }
+.course-results th, .course-results td { min-width: 88px; }
+.course-results td:last-child { min-width: 210px; white-space: pre-line; }
+@media (prefers-reduced-motion: no-preference) {
+  .course-guide[open] ol { animation: course-guide-in 240ms ease-out; }
+  @keyframes course-guide-in {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.course-results {
+  overflow: auto;
+  max-height: 68vh;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.course-results table { display: table; width: 100%; margin: 0; font-size: 14px; }
+.course-results th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.course-results td { vertical-align: top; }
+.course-results td:nth-child(3) { min-width: 168px; font-weight: 600; }
+.course-results td:nth-child(4) { min-width: 125px; }
+.course-results td:is(:nth-child(5), :nth-child(6)), .course-count { font-variant-numeric: tabular-nums; }
+.course-results tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel) 48%, var(--bg)); }
+.course-results tbody tr:hover { background: var(--panel); }
+.course-results tbody tr:last-child td { border-bottom: 0; }
+.course-count { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--panel); }
+.course-count.is-over { background: #fae4d3; color: #8b3c20; }
+
+.course-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: -46px 0 48px;
+}
+.course-pagination button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+}
+.course-pagination button:disabled { opacity: .5; cursor: default; }
+.course-results :is(th, td):first-child { min-width: 48px; color: var(--muted); }
+.course-results td:nth-child(4) { min-width: 168px; font-weight: 600; }
+
+.courses .wish-fields { row-gap: 8px; }
+.course-select { position: relative; grid-column: 1 / -1; margin-bottom: 8px; }
+.course-select > button, .course-select-panel {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.course-select > button {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 42px; padding: 9px 12px; cursor: pointer; text-align: left;
+}
+.course-select > button::after { content: "⌄"; margin-left: 8px; }
+.course-select-panel {
+  position: absolute; top: calc(100% + 5px); z-index: 5;
+  padding: 8px; box-shadow: 0 8px 24px #0002;
+}
+.course-select-options { max-height: 210px; overflow: auto; margin-top: 5px; }
+.course-select-options button {
+  display: block; width: 100%; padding: 7px 9px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--fg); text-align: left; cursor: pointer;
+}
+.course-select-options button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: var(--panel); color: var(--accent);
+}
