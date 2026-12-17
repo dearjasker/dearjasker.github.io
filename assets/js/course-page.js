@@ -12,7 +12,13 @@ const campusFilter = document.querySelector('#course-campus');
 const previous = document.querySelector('#course-prev');
 const next = document.querySelector('#course-next');
 const pageIndicator = document.querySelector('#course-page');
-const pageSize = 30;
+const pageSizeInput = document.querySelector('#course-page-size');
+let pageSize = 30;
+try {
+  const savedSize = Number(localStorage.getItem('ecnu-course-page-size'));
+  if (Number.isInteger(savedSize) && savedSize >= 1 && savedSize <= 500) pageSize = savedSize;
+} catch { /* Storage is optional. */ }
+pageSizeInput.value = pageSize;
 let page = 1;
 
 const semesterLabels = {
@@ -113,6 +119,32 @@ for (const control of [search, count, ...options.map(([select]) => select)]) {
 }
 previous.addEventListener('click', () => { page -= 1; render(); });
 next.addEventListener('click', () => { page += 1; render(); });
+document.querySelector('#course-page-size-form').addEventListener('submit', event => {
+  event.preventDefault();
+  pageSize = pageSizeInput.valueAsNumber;
+  page = 1;
+  try { localStorage.setItem('ecnu-course-page-size', String(pageSize)); } catch { /* Storage is optional. */ }
+  render();
+});
+
+const courseView = document.querySelector('#course-view');
+const fullscreen = document.querySelector('#course-fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === courseView) await document.exitFullscreen();
+    else await courseView.requestFullscreen();
+  } catch {
+    document.querySelector('#course-view-status').textContent = zh
+      ? '无法进入或退出全屏。' : 'Could not change full-screen mode.';
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  const active = document.fullscreenElement === courseView;
+  fullscreen.textContent = active ? (zh ? '退出全屏' : 'Exit full screen') : (zh ? '全屏' : 'Full screen');
+  document.querySelector('#course-view-status').textContent = '';
+});
+
 document.querySelector('#course-reset').addEventListener('click', refreshFilters);
 for (const [select] of options) {
   const wrapper = document.createElement('div');

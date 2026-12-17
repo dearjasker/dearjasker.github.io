@@ -10,13 +10,13 @@
   <p><a href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper.zip" | fingerprint).RelPermalink }}" download>{{ if $zh }}下载课程采集扩展 ZIP{{ else }}Download the course capture extension ZIP{{ end }} ↓</a></p>
   <ol>
     <li>{{ if $zh }}下载后解压 ZIP。保留解压出的 course-table-helper 文件夹。{{ else }}Download and unzip the ZIP. Keep the extracted course-table-helper folder.{{ end }}</li>
-    <li>{{ if $zh }}在 Edge 地址栏输入 <code>edge://extensions/</code>，打开「开发人员模式」，点击「加载解压缩的扩展」，选择含有 manifest.json 的文件夹。{{ else }}Enter <code>edge://extensions/</code> in Edge. Turn on Developer mode, click Load unpacked, and select the folder containing manifest.json.{{ end }}</li>
+    <li>{{ if $zh }}在浏览器的扩展管理页开启开发人员模式，选择「加载解压缩的扩展」，打开含有 manifest.json 的文件夹。Firefox 可在 <code>about:debugging</code> 临时载入。{{ else }}Open your browser’s extension manager, enable Developer mode, and load the folder containing manifest.json. In Firefox, use <code>about:debugging</code> to load it temporarily.{{ end }}</li>
     <li>{{ if $zh }}确认 ECNU Course Table Helper 的开关已打开。在工具栏「扩展」菜单中找到它，也可以将它固定到工具栏。{{ else }}Make sure ECNU Course Table Helper is enabled. Find it in the Extensions menu, where you can also pin it to the toolbar.{{ end }}</li>
     <li>{{ if $zh }}打开上方的学校查询页面，用自己的华东师大账号登录。{{ else }}Open the university portal above and sign in with your ECNU account.{{ end }}</li>
-    <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 Edge 里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in Edge.{{ end }}</li>
+    <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 工具栏里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in the toolbar.{{ end }}</li>
     <li>{{ if $zh }}扩展显示 PAGE 后，刷新本页查看本次采集的记录。若显示 ERR，将鼠标移到图标上查看错误。{{ else }}When the extension shows PAGE, refresh this page to see the captured records. If you see ERR, hover over the extension icon for details.{{ end }}</li>
   </ol>
-  <p>{{ if $zh }}请使用扩展 0.2.1 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.2.1 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
+  <p>{{ if $zh }}请使用扩展 0.3.0 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.3.0 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
   <p>{{ if $zh }}采集结果会保存在本机。以后打开此页即可查看上次的数据，需要更新时再采集。{{ else }}Your last capture is saved on this computer. Reopen this page to view it, and capture again when you want fresh data.{{ end }}</p>
 </details>
 <section class="wish-form courses">
@@ -35,6 +35,16 @@
   </div>
   <p id="course-status" data-snapshot="{{ "data/course-snapshot.json" | relURL }}" role="status"></p>
 </section>
+<section id="course-view">
+<div class="course-toolbar">
+  <form id="course-page-size-form">
+    <label for="course-page-size">{{ if $zh }}每页条数{{ else }}Rows per page{{ end }}</label>
+    <input id="course-page-size" type="number" min="1" max="500" step="1" value="30" required>
+    <button type="submit">{{ if $zh }}应用{{ else }}Apply{{ end }}</button>
+  </form>
+  <button type="button" id="course-fullscreen" hidden>{{ if $zh }}全屏{{ else }}Full screen{{ end }}</button>
+</div>
+<p id="course-view-status" role="status"></p>
 <div class="prose course-results"><table>
   <thead><tr><th scope="col">#</th>
   {{ $headers := cond $zh (slice "学期" "课程名称" "院系" "容量" "人数" "教学班" "学分" "授课教师" "时间地点") (slice "Term" "Course" "Department" "Capacity" "Count" "Section" "Credits" "Instructor" "Time and location") }}
@@ -48,5 +58,6 @@
   <button type="button" id="course-next">{{ if $zh }}下一页{{ else }}Next{{ end }}</button>
   <button type="button" id="course-reset">{{ if $zh }}清空筛选{{ else }}Clear filters{{ end }}</button>
 </div>
+</section>
 <script defer src="{{ (resources.Get "js/course-page.js" | fingerprint).RelPermalink }}"></script>
 {{ end }}

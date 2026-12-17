@@ -140,3 +140,22 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
 .course-select-options button:is(:hover, :focus-visible, [aria-pressed="true"]) {
   background: var(--panel); color: var(--accent);
 }
+
+.course-toolbar, .course-toolbar form {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.course-toolbar { justify-content: space-between; margin-top: 18px; }
+.course-toolbar :is(button, input) {
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  background: var(--panel); color: var(--fg); font: inherit;
+}
+.course-toolbar button { cursor: pointer; }
+.course-toolbar input { width: 5em; }
+#course-view-status:empty { display: none; }
+#course-view:fullscreen {
+  display: flex; flex-direction: column; padding: 16px;
+  background: var(--bg); color: var(--fg);
+}
+#course-view:fullscreen .course-toolbar { margin-top: 0; }
+#course-view:fullscreen .course-results { flex: 1; min-height: 0; max-height: none; margin: 12px 0; }
+#course-view:fullscreen .course-pagination { margin: 0; }
