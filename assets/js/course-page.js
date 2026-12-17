@@ -231,15 +231,15 @@ for (const [select] of options) {
 }
 refreshFilters();
 
-function applySnapshot(snapshot) {
+function applySnapshot(snapshot, shared = false) {
     if (!snapshot || snapshot.courses.length === 0) return;
-    courses = snapshot.courses;
+
     const time = new Date(snapshot.capturedAt).toLocaleString(document.documentElement.lang);
-    source = zh ? '课程快照 · 采集于 ' + time : 'Course snapshot · Captured ' + time;
+
     const termTotals = snapshot.termTotals ?? {};
     const sectionsByTerm = new Map();
     let valid = !snapshot.partial;
-    for (const [semester, , , , capacity, enrollment, section, , , , , recordId] of courses) {
+    for (const [semester, , , , capacity, enrollment, section, , , , , recordId] of snapshot.courses) {
       const identity = recordId || section;
       if (!section || !/^\d+$/.test(capacity) || !/^\d+$/.test(enrollment)) valid = false;
       if (!sectionsByTerm.has(semester)) sectionsByTerm.set(semester, new Set());
@@ -252,6 +252,11 @@ function applySnapshot(snapshot) {
       totals.every(([semester, total]) =>
         Number.isSafeInteger(total) && total > 0 && sectionsByTerm.get(semester)?.size === total
       );
+    if (shared && !complete) return;
+    courses = snapshot.courses;
+    source = shared
+      ? (zh ? '共享课表 · 采集于 ' : 'Shared courses · Captured ') + time
+      : (zh ? '课程快照 · 采集于 ' : 'Course snapshot · Captured ') + time;
     if (!complete) {
       source = zh
         ? '不完整快照 · 尚未与教务系统核对本学期和下学期总数 · 采集于 ' + time
@@ -270,9 +275,9 @@ window.addEventListener('ecnu-courses', event => {
   } catch { /* Ignore invalid snapshots. */ }
 });
 window.dispatchEvent(new Event('ecnu-request-courses'));
-if (location.hostname === '127.0.0.1') {
-  fetch(status.dataset.snapshot, {cache: 'no-store'})
-    .then(response => response.ok ? response.json() : null)
-    .then(applySnapshot)
-    .catch(() => {});
-}
+fetch(status.dataset.snapshot, {cache: 'no-store'})
+  .then(response => response.ok ? response.json() : null)
+  .then(snapshot => {
+    if (!courses.length) applySnapshot(snapshot, location.hostname !== '127.0.0.1');
+  })
+  .catch(() => {});
