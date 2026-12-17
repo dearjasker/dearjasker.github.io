@@ -224,7 +224,14 @@ function applySnapshot(snapshot) {
     refreshFilters();
 }
 window.addEventListener('ecnu-courses', event => {
-  try { applySnapshot(JSON.parse(event.detail)); } catch { /* Ignore invalid snapshots. */ }
+  try {
+    const snapshot = JSON.parse(event.detail);
+    if (snapshot) applySnapshot(snapshot);
+    else if (!courses.length) {
+      source = zh ? '扩展已连接，请先在教务页采集' : 'Extension connected. Capture courses from the portal first';
+      render();
+    }
+  } catch { /* Ignore invalid snapshots. */ }
 });
 window.dispatchEvent(new Event('ecnu-request-courses'));
 if (location.hostname === '127.0.0.1') {
