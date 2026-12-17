@@ -264,20 +264,47 @@ function applySnapshot(snapshot, shared = false) {
     }
     refreshFilters();
 }
+const sourcePicker = document.querySelector('#course-source');
+let localSnapshot;
+let requestVersion = 0;
+
 window.addEventListener('ecnu-courses', event => {
   try {
-    const snapshot = JSON.parse(event.detail);
-    if (snapshot) applySnapshot(snapshot);
-    else if (!courses.length) {
-      source = zh ? '扩展已连接，请先在教务页采集' : 'Extension connected. Capture courses from the portal first';
-      render();
-    }
+    localSnapshot = JSON.parse(event.detail);
+    if (sourcePicker.value === 'local') showLocal();
   } catch { /* Ignore invalid snapshots. */ }
 });
-window.dispatchEvent(new Event('ecnu-request-courses'));
-fetch(status.dataset.snapshot, {cache: 'no-store'})
-  .then(response => response.ok ? response.json() : null)
-  .then(snapshot => {
-    if (!courses.length) applySnapshot(snapshot, location.hostname !== '127.0.0.1');
-  })
-  .catch(() => {});
+
+function showLocal() {
+  if (localSnapshot?.courses?.length) {
+    applySnapshot(localSnapshot);
+    return;
+  }
+  source = zh ? '请用浏览器扩展采集课表' : 'Capture courses with the browser extension';
+  refreshFilters();
+}
+
+async function switchSource() {
+  const version = ++requestVersion;
+  courses = [];
+  if (sourcePicker.value === 'local') {
+    showLocal();
+    window.dispatchEvent(new Event('ecnu-request-courses'));
+    return;
+  }
+  source = zh ? '正在读取云端课表…' : 'Loading cloud snapshot…';
+  refreshFilters();
+  try {
+    const response = await fetch(status.dataset.snapshot, {cache: 'no-store'});
+    if (!response.ok) throw new Error('Unavailable');
+    const snapshot = await response.json();
+    if (version !== requestVersion) return;
+    applySnapshot(snapshot, true);
+    if (courses.length) return;
+  } catch { /* Report the unavailable snapshot below. */ }
+  if (version !== requestVersion) return;
+  source = zh ? '云端课表暂不可用' : 'Cloud snapshot unavailable';
+  refreshFilters();
+}
+sourcePicker.addEventListener('change', switchSource);
+switchSource();

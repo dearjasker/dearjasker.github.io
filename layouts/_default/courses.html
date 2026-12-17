@@ -16,10 +16,15 @@
     <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 工具栏里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in the toolbar.{{ end }}</li>
     <li>{{ if $zh }}扩展显示 PAGE 后，刷新本页查看本次采集的记录。若显示 ERR，将鼠标移到图标上查看错误。{{ else }}When the extension shows PAGE, refresh this page to see the captured records. If you see ERR, hover over the extension icon for details.{{ end }}</li>
   </ol>
-  <p>{{ if $zh }}请使用扩展 0.4.2 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.4.2 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
+  <p>{{ if $zh }}请使用扩展 0.4.3 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.4.3 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
   <p>{{ if $zh }}采集结果会保存在本机。以后打开此页即可查看上次的数据，需要更新时再采集。{{ else }}Your last capture is saved on this computer. Reopen this page to view it, and capture again when you want fresh data.{{ end }}</p>
 </details>
 <section class="wish-form courses">
+  <label for="course-source">{{ if $zh }}数据来源{{ else }}Data source{{ end }}</label>
+  <select id="course-source">
+    <option value="cloud">{{ if $zh }}云端课表（GitHub）{{ else }}Cloud snapshot (GitHub){{ end }}</option>
+    <option value="local">{{ if $zh }}自行获取（浏览器扩展）{{ else }}My captures (browser extension){{ end }}</option>
+  </select>
   <p>{{ if $zh }}打开筛选下拉框即可搜索选项。选择「不限」可取消该项筛选。{{ else }}Open a filter to search its options. Select All to clear that filter.{{ end }}</p>
   <div class="wish-fields">
     <label class="course-keyword">{{ if $zh }}课程名、课程代码、教学班、教师或地点{{ else }}Course name, code, section, instructor or location{{ end }}<input id="course-search" type="search"></label>
