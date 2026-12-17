@@ -159,3 +159,11 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
 #course-view:fullscreen .course-toolbar { margin-top: 0; }
 #course-view:fullscreen .course-results { flex: 1; min-height: 0; max-height: none; margin: 12px 0; }
 #course-view:fullscreen .course-pagination { margin: 0; }
+
+
+.course-toolbar { justify-content: flex-end; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.course-toolbar .course-pagination { justify-content: flex-end; gap: 8px; margin: 0; }
+.course-toolbar #course-page { font-size: 13px; color: var(--muted); }
+.course-toolbar + p + .course-results { margin-top: 10px; }
+#course-view:fullscreen, #course-view::backdrop { background-color: var(--bg); }
+.course-results table { background-color: var(--bg); color: var(--fg); }

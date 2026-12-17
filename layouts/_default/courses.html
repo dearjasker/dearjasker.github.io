@@ -16,7 +16,7 @@
     <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 工具栏里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in the toolbar.{{ end }}</li>
     <li>{{ if $zh }}扩展显示 PAGE 后，刷新本页查看本次采集的记录。若显示 ERR，将鼠标移到图标上查看错误。{{ else }}When the extension shows PAGE, refresh this page to see the captured records. If you see ERR, hover over the extension icon for details.{{ end }}</li>
   </ol>
-  <p>{{ if $zh }}请使用扩展 0.3.0 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.3.0 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
+  <p>{{ if $zh }}请使用扩展 0.4.0 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.4.0 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
   <p>{{ if $zh }}采集结果会保存在本机。以后打开此页即可查看上次的数据，需要更新时再采集。{{ else }}Your last capture is saved on this computer. Reopen this page to view it, and capture again when you want fresh data.{{ end }}</p>
 </details>
 <section class="wish-form courses">
@@ -42,6 +42,12 @@
     <input id="course-page-size" type="number" min="1" max="500" step="1" value="30" required>
     <button type="submit">{{ if $zh }}应用{{ else }}Apply{{ end }}</button>
   </form>
+<div class="course-pagination">
+  <button type="button" id="course-prev">{{ if $zh }}上一页{{ else }}Previous{{ end }}</button>
+  <span id="course-page" role="status"></span>
+  <button type="button" id="course-next">{{ if $zh }}下一页{{ else }}Next{{ end }}</button>
+  <button type="button" id="course-reset">{{ if $zh }}清空筛选{{ else }}Clear filters{{ end }}</button>
+</div>
   <button type="button" id="course-fullscreen" hidden>{{ if $zh }}全屏{{ else }}Full screen{{ end }}</button>
 </div>
 <p id="course-view-status" role="status"></p>
@@ -52,12 +58,7 @@
   </tr></thead>
   <tbody id="course-rows"></tbody>
 </table></div>
-<div class="course-pagination">
-  <button type="button" id="course-prev">{{ if $zh }}上一页{{ else }}Previous{{ end }}</button>
-  <span id="course-page" role="status"></span>
-  <button type="button" id="course-next">{{ if $zh }}下一页{{ else }}Next{{ end }}</button>
-  <button type="button" id="course-reset">{{ if $zh }}清空筛选{{ else }}Clear filters{{ end }}</button>
-</div>
+
 </section>
 <script defer src="{{ (resources.Get "js/course-page.js" | fingerprint).RelPermalink }}"></script>
 {{ end }}
