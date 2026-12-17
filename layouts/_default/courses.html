@@ -16,7 +16,7 @@
     <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 工具栏里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in the toolbar.{{ end }}</li>
     <li>{{ if $zh }}扩展显示 PAGE 后，刷新本页查看本次采集的记录。若显示 ERR，将鼠标移到图标上查看错误。{{ else }}When the extension shows PAGE, refresh this page to see the captured records. If you see ERR, hover over the extension icon for details.{{ end }}</li>
   </ol>
-  <p>{{ if $zh }}请使用扩展 0.4.0 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.4.0 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
+  <p>{{ if $zh }}请使用扩展 0.4.1 或以上版本。旧版采集的数据需要在新版重新采集一次，之后在同一浏览器打开本页即可查看。{{ else }}Use extension version 0.4.1 or later. Capture again once to migrate from the old version, then open this page in the same browser.{{ end }}</p>
   <p>{{ if $zh }}采集结果会保存在本机。以后打开此页即可查看上次的数据，需要更新时再采集。{{ else }}Your last capture is saved on this computer. Reopen this page to view it, and capture again when you want fresh data.{{ end }}</p>
 </details>
 <section class="wish-form courses">
@@ -29,6 +29,7 @@
     <label>{{ if $zh }}学分{{ else }}Credits{{ end }}<select id="course-credits"></select></label>
     <label>{{ if $zh }}上课星期{{ else }}Day of week{{ end }}<select id="course-day"></select></label>
     <label>{{ if $zh }}校区{{ else }}Campus{{ end }}<select id="course-campus"></select></label>
+    <label>{{ if $zh }}课程类型{{ else }}Course type{{ end }}<select id="course-type"></select></label>
     <label>{{ if $zh }}人数筛选{{ else }}Enrollment filter{{ end }}
       <select id="course-count"><option value="">{{ if $zh }}不限{{ else }}All{{ end }}</option><option value="over">{{ if $zh }}人数超过容量{{ else }}Above capacity{{ end }}</option><option value="space">{{ if $zh }}人数低于容量{{ else }}Below capacity{{ end }}</option><option value="full">{{ if $zh }}人数等于容量{{ else }}At capacity{{ end }}</option></select>
     </label>
@@ -53,7 +54,7 @@
 <p id="course-view-status" role="status"></p>
 <div class="prose course-results"><table>
   <thead><tr><th scope="col">#</th>
-  {{ $headers := cond $zh (slice "学期" "课程名称" "院系" "容量" "人数" "教学班" "学分" "授课教师" "时间地点") (slice "Term" "Course" "Department" "Capacity" "Count" "Section" "Credits" "Instructor" "Time and location") }}
+  {{ $headers := cond $zh (slice "学期" "课程名称" "院系" "课程类型" "容量" "人数" "教学班" "学分" "授课教师" "时间地点") (slice "Term" "Course" "Department" "Course type" "Capacity" "Count" "Section" "Credits" "Instructor" "Time and location") }}
   {{ range $headers }}<th scope="col">{{ . }}</th>{{ end }}
   </tr></thead>
   <tbody id="course-rows"></tbody>

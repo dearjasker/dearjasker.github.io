@@ -30,7 +30,9 @@ const weekdays = new Map([... '一二三四五六日'].map((day, index) => [
 ]));
 const campusNames = new Map([['闵行校区', 'Minhang'], ['普陀校区', 'Putuo'], ['中山北路校区', 'Zhongshan North Road']]);
 const teachers = (value = '') => value.split(/[、，,；;\n]+/).map(name => name.trim()).filter(Boolean);
+const typeFilter = document.querySelector('#course-type');
 const options = [
+  [typeFilter, course => [course[12]]],
   [term, course => [course[0]]],
   [department, course => [course[3]]],
   [teacherFilter, course => teachers(course[8])],
@@ -46,8 +48,9 @@ source = zh ? '暂无课程快照' : 'No course snapshot available';
 function render() {
   const keyword = search.value.trim().toLocaleLowerCase();
   const active = new Map(options.map(([input]) => [input, input.value]));
-  const matches = courses.filter(([semester, code, name, dept, limit, total, section, credits, teacher, schedule, sectionName]) =>
-    [code, name, section, sectionName, teacher, schedule].join(' ').toLocaleLowerCase().includes(keyword) &&
+  const matches = courses.filter(([semester, code, name, dept, limit, total, section, credits, teacher, schedule, sectionName, , courseType]) =>
+    [code, name, section, sectionName, teacher, schedule, courseType].join(' ').toLocaleLowerCase().includes(keyword) &&
+    (!active.get(typeFilter) || active.get(typeFilter) === courseType) &&
     (!active.get(department) || active.get(department) === dept) &&
     (!active.get(term) || active.get(term) === semester) &&
     (!active.get(teacherFilter) || teachers(teacher).includes(active.get(teacherFilter))) &&
@@ -66,7 +69,7 @@ function render() {
   for (const [offset, course] of matches.slice(start, start + pageSize).entries()) {
     const row = document.createElement('tr');
     row.insertCell().textContent = start + offset + 1;
-    for (const index of [0, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    for (const index of [0, 2, 3, 12, 4, 5, 6, 7, 8, 9]) {
       const cell = row.insertCell();
       if (index === 5 && course[index] !== undefined) {
         const badge = document.createElement('span');
@@ -77,7 +80,8 @@ function render() {
       } else {
         if (index === 6 && course[index]) {
           const label = course[10]?.trim();
-          cell.textContent = label || '—';
+          cell.textContent = label && !/^(ELECTIVE|COMPULSORY|REQUIRED|OPTIONAL)(?:[；;,\s]+(?:ELECTIVE|COMPULSORY|REQUIRED|OPTIONAL))*$/i.test(label)
+            ? label : course[index];
         } else {
           cell.textContent = (index === 0 ? semesterLabels[course[0]] : null) || course[index] || '—';
         }
