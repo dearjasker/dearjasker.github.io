@@ -88,7 +88,12 @@ function meets(slot, n) {
   });
 }
 
+function courseSlots(row) {
+  return row[13] ? (row[13].slots ?? (row[13].slot ? [row[13].slot] : [])) : sessions(row[9]);
+}
+
 function score(row) {
+  if (isCustom(row)) return '—';
   const capacity = Number(row[4]);
   const difference = Number(row[5]) - capacity;
   if (capacity <= 0 || difference <= 0) return zh ? '意愿值不适用' : 'Preference score unavailable';
@@ -97,6 +102,7 @@ function score(row) {
     : (zh ? '参考意愿值 ' : 'Reference score ') + value.toFixed(2);
 }
 
+function isCustom(row) { return String(row[11]).startsWith('custom-'); }
 function identity(row) { return row[11] || row[6]; }
 function selected() { return saved[term.value] || []; }
 function update(rows) {
@@ -139,7 +145,15 @@ function renderCourseTable(id, courses) {
     remove.textContent = zh ? '移除' : 'Remove';
     remove.setAttribute('aria-label', remove.textContent + ' ' + course[2]);
     remove.addEventListener('click', () => update(selected().filter(other => identity(other) !== identity(course))));
-    row.insertCell().append(remove);
+    const actions = row.insertCell();
+    if (course[13] || !courseSlots(course).length) {
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.textContent = isCustom(course) ? (zh ? '编辑' : 'Edit') : (zh ? '设置时间' : 'Set time');
+      edit.addEventListener('click', () => editCustomCourse(course));
+      actions.append(edit);
+    }
+    actions.append(remove);
   }
 }
 
@@ -169,7 +183,7 @@ function render() {
     return item;
   }) : []));
   renderCourseTable('selected', rows);
-  const arranged = rows.map(row => ({row, slots: sessions(row[9])}));
+  const arranged = rows.map(row => ({row, slots: courseSlots(row)}));
   renderCourseTable('unscheduled', arranged.filter(item => !item.slots.length).map(item => item.row));
   const grid = element('grid');
   grid.replaceChildren();
@@ -275,3 +289,272 @@ window.addEventListener('ecnu-courses', event => {
 for (const [id] of filters) searchableFilter(element(id), zh);
 source.addEventListener('change', switchSource);
 switchSource();
+
+const view = element('view');
+const fullScreen = element('fullscreen');
+const exportStatus = element('export-status');
+
+function showFullscreen() {
+  const expanded = document.fullscreenElement === view || view.classList.contains('plan-expanded');
+  fullScreen.setAttribute('aria-pressed', String(expanded));
+  fullScreen.textContent = expanded ? (zh ? '退出全屏' : 'Exit full screen') : (zh ? '全屏' : 'Full screen');
+}
+fullScreen.addEventListener('click', async () => {
+  if (document.fullscreenElement === view) {
+    await document.exitFullscreen();
+  } else if (!view.classList.toggle('plan-expanded')) {
+    fullScreen.focus();
+  } else if (view.requestFullscreen) {
+    try {
+      await view.requestFullscreen();
+      view.classList.remove('plan-expanded');
+    } catch {}
+  }
+  showFullscreen();
+});
+document.addEventListener('fullscreenchange', showFullscreen);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && view.classList.contains('plan-expanded')) {
+    view.classList.remove('plan-expanded');
+    showFullscreen();
+    fullScreen.focus();
+  }
+});
+
+function downloadExport(blob, extension) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ECNU-' + term.value + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function calendarText(rows, termId, now) {
+  const start = termStarts[termId];
+  if (start === undefined) return '';
+  const timestamp = value => new Date(value).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const escape = value => String(value || '').replace(/[\\,;]/g, '\\$&').replace(/\r?\n|\r/g, '\\n');
+  const header = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cassian Lin//ECNU Timetable//EN', 'CALSCALE:GREGORIAN'];
+  const events = new Map();
+  for (const row of rows) {
+    for (const slot of courseSlots(row)) {
+      for (let n = 1; n <= 18; n++) {
+        if (!meets(slot, n)) continue;
+        const date = start + (n - 1) * weekLength + slot.day * 86400000;
+        const clock = time => {
+          const [hour, minute] = time.split(':').map(Number);
+          return timestamp(date + ((hour - 8) * 60 + minute) * 60000);
+        };
+        const from = clock(times[slot.start - 1].split('–')[0]);
+        const to = clock(times[slot.end - 1].split('–')[1]);
+        const uid = [termId, identity(row), from, to].map(value => encodeURIComponent(value)).join('-');
+        const event = events.get(uid) || {row, from, to, places: new Set()};
+        if (slot.location) event.places.add(slot.location);
+        events.set(uid, event);
+      }
+    }
+  }
+  if (!events.size) return '';
+  const fold = line => {
+    const encoder = new TextEncoder();
+    let bytes = 0;
+    let output = '';
+    for (const character of line) {
+      const size = encoder.encode(character).length;
+      if (bytes + size > 75) {
+        output += '\r\n ';
+        bytes = 1;
+      }
+      output += character;
+      bytes += size;
+    }
+    return output;
+  };
+  for (const [uid, {row, from, to, places}] of events) {
+    header.push('BEGIN:VEVENT', 'UID:' + uid + '@dearjasker.github.io', 'DTSTAMP:' + timestamp(now),
+      'DTSTART:' + from, 'DTEND:' + to, 'SUMMARY:' + escape(row[2]), 'LOCATION:' + escape([...places].join(' / ')), 'END:VEVENT');
+  }
+  return [...header, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+
+function exportCalendar(event) {
+  const calendar = calendarText(selected(), term.value, Date.now());
+  if (!calendar) {
+    event.preventDefault();
+    exportStatus.textContent = zh ? '所选学期暂无可导出的排课。' : 'No scheduled classes to export for this term.';
+    return;
+  }
+  downloadExport(new Blob([calendar], {type:'text/calendar;charset=utf-8'}), '.ics');
+  exportStatus.textContent = zh ? 'ICS 已下载。打开 Google 日历导入页面，选择该文件即可导入。'
+    : 'ICS downloaded. Open Google Calendar’s import page and select the file.';
+}
+
+element('ics').addEventListener('click', exportCalendar);
+element('google').addEventListener('click', exportCalendar);
+
+element('png').addEventListener('click', () => {
+  const grid = element('grid');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const columns = [135, ...days.map(() => 150)];
+  const padding = 10;
+  const lineHeight = 18;
+  const font = '13px system-ui, sans-serif';
+  ctx.font = font;
+  function wrap(text, width) {
+    const lines = [''];
+    for (const char of text) {
+      if (ctx.measureText(lines.at(-1) + char).width > width) lines.push(char);
+      else lines[lines.length - 1] += char;
+    }
+    return lines;
+  }
+  const rows = [...grid.rows].map(row => [...row.cells].map((cell, index) => ({
+    lines: (cell.children.length && index > 0
+      ? [...cell.children].flatMap(block => [...block.children].map(item => item.textContent))
+      : [cell.textContent]).flatMap(text => wrap(text, columns[index] - padding * 2)),
+    conflict: cell.classList.contains('plan-conflict')
+  })));
+  const heights = rows.map(row => Math.max(...row.map(cell => cell.lines.length)) * lineHeight + padding * 2);
+  const width = columns.reduce((sum, value) => sum + value, 0);
+  const titleHeight = 72;
+  const height = heights.reduce((sum, value) => sum + value, titleHeight);
+  const scale = Math.min(2, 8192 / Math.max(width, height));
+  canvas.width = Math.ceil(width * scale);
+  canvas.height = Math.ceil(height * scale);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#fafaf7';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#232a26';
+  ctx.font = 'bold 21px system-ui, sans-serif';
+  ctx.fillText(document.querySelector('.planner-heading h1').textContent, 14, 28);
+  ctx.font = font;
+  ctx.fillText([term.selectedOptions[0]?.text, week.selectedOptions[0]?.text, element('credits').textContent].join(' · '), 14, 52);
+  let y = titleHeight;
+  rows.forEach((row, rowIndex) => {
+    let x = 0;
+    row.forEach(({lines, conflict}, column) => {
+      ctx.fillStyle = conflict ? '#fbe7db' : rowIndex === 0 || column === 0 ? '#eeefe8' : '#fafaf7';
+      ctx.fillRect(x, y, columns[column], heights[rowIndex]);
+      ctx.strokeStyle = '#d9ddd5';
+      ctx.strokeRect(x + .5, y + .5, columns[column] - 1, heights[rowIndex] - 1);
+      ctx.fillStyle = '#232a26';
+      lines.forEach((line, index) => ctx.fillText(line, x + padding, y + padding + 13 + index * lineHeight));
+      x += columns[column];
+    });
+    y += heights[rowIndex];
+  });
+  canvas.toBlob(blob => {
+    if (blob) downloadExport(blob, '.png');
+    exportStatus.textContent = blob ? '' : (zh ? '课表图片生成失败。' : 'Could not generate the timetable image.');
+  }, 'image/png');
+});
+
+const custom = element('custom');
+const customForm = element('custom-form');
+const fields = customForm.elements;
+const customStatus = element('custom-status');
+const cancelEdit = element('custom-cancel');
+let editingCourse;
+const slotList = element('custom-slots');
+
+function addSlot(slot = {}) {
+  const entry = element('slot-template').content.firstElementChild.cloneNode(true);
+  const field = name => entry.querySelector('[name="' + name + '"]');
+  for (const name of ['start', 'end']) {
+    times.forEach((time, index) => field(name).add(new Option((index + 1) + ' · ' + time, index + 1)));
+    field(name).value = slot[name] ?? 1;
+  }
+  field('day').value = slot.day ?? 0;
+  field('weeks').value = slot.weeks ?? '';
+  field('location').value = slot.location ?? '';
+  entry.querySelector('button').addEventListener('click', () => {
+    entry.remove();
+    element('add-slot').focus();
+  });
+  slotList.append(entry);
+  return field('day');
+}
+function resetCustomForm() {
+  editingCourse = undefined;
+  customForm.reset();
+  slotList.replaceChildren();
+  for (const name of ['title', 'credits', 'teacher']) fields[name].readOnly = false;
+  cancelEdit.hidden = true;
+  customStatus.textContent = '';
+}
+function editCustomCourse(row) {
+  resetCustomForm();
+  editingCourse = row;
+  fields.title.value = row[2];
+  fields.credits.value = row[7];
+  fields.teacher.value = row[8];
+  fields.place.value = row[13]?.place ?? '';
+  for (const name of ['title', 'credits', 'teacher']) fields[name].readOnly = !isCustom(row);
+  const slots = courseSlots(row);
+  customStatus.textContent = zh ? '正在编辑 · ' + row[2] : 'Editing · ' + row[2];
+  cancelEdit.hidden = false;
+  custom.open = true;
+  if (slots.length) {
+    slots.forEach(addSlot);
+    slotList.querySelector('select').focus();
+  } else {
+    addSlot().focus();
+  }
+}
+element('add-slot').addEventListener('click', () => addSlot().focus());
+term.addEventListener('change', resetCustomForm);
+cancelEdit.addEventListener('click', resetCustomForm);
+customForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const title = fields.title.value.trim();
+  if (!title) {
+    customStatus.textContent = zh ? '请输入课程名称。' : 'Enter a course name.';
+    fields.title.focus();
+    return;
+  }
+  const place = fields.place.value.trim();
+  const slots = [];
+  for (const entry of slotList.children) {
+    const field = name => entry.querySelector('[name="' + name + '"]');
+    const day = Number(field('day').value);
+    const start = Number(field('start').value);
+    const end = Number(field('end').value);
+    const weeks = field('weeks').value.replace(/\s/g, '').replace(/，/g, ',').replace(/[~～–—]/g, '-');
+    const validWeeks = !weeks || weeks.split(',').every(range => {
+      if (!/^\d{1,2}(-\d{1,2})?$/.test(range)) return false;
+      const [first, last = first] = range.split('-').map(Number);
+      return first >= 1 && last >= first && last <= 18;
+    });
+    if (end < start || !validWeeks) {
+      customStatus.textContent = zh ? '请检查节次顺序和周次范围（1–18）。' : 'Check the period order and week range (1–18).';
+      field(end < start ? 'end' : 'weeks').focus();
+      return;
+    }
+    slots.push({day, start, end, weeks, location: field('location').value.trim() || place});
+  }
+  const description = slots.map(({day, start, end, weeks, location}) => {
+    const periods = start === end ? String(start) : start + '–' + end;
+    return [
+      weeks ? (zh ? weeks + '周' : 'Weeks ' + weeks) : (zh ? '每周' : 'Every week'),
+      zh ? '星期' + days[day] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day],
+      zh ? periods + '节' : 'Periods ' + periods, location
+    ].filter(Boolean).join(' · ');
+  }).join('；') || place;
+  const row = editingCourse?.slice() ?? [term.value, '', title, '', '', '', zh ? '自定义' : 'Custom',
+    '', '', '', '', 'custom-' + crypto.randomUUID(), ''];
+  if (isCustom(row)) {
+    row[2] = title;
+    row[7] = fields.credits.value;
+    row[8] = fields.teacher.value.trim();
+  }
+  row[9] = description;
+  row[13] = {slots, place};
+  const rows = selected();
+  update(editingCourse
+    ? rows.map(other => identity(other) === identity(editingCourse) ? row : other)
+    : [...rows, row]);
+  resetCustomForm();
+  customStatus.textContent = zh ? '已保存 · ' + title : 'Saved · ' + title;
+});

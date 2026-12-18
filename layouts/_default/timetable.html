@@ -20,6 +20,54 @@
     <ul id="plan-results"></ul>
     <button type="button" id="plan-more" hidden>{{ if $zh }}显示更多{{ else }}Show more{{ end }}</button>
   </div>
+  <details id="plan-custom" class="wish-form plan-custom">
+    <summary>{{ if $zh }}添加自定义课程{{ else }}Add a custom course{{ end }}</summary>
+    <form id="plan-custom-form">
+      <label>{{ if $zh }}课程名称{{ else }}Course name{{ end }}<input name="title" required maxlength="100"></label>
+      <label>{{ if $zh }}学分{{ else }}Credits{{ end }}<input name="credits" type="number" min="0" step="0.01" value="0" required></label>
+      <label>{{ if $zh }}教师{{ else }}Instructor{{ end }}<input name="teacher" maxlength="100"></label>
+      <label>{{ if $zh }}地点{{ else }}Location{{ end }}<input name="place" maxlength="120"></label>
+      <section class="plan-schedule">
+        <div class="plan-schedule-heading">
+          <strong>{{ if $zh }}上课时间{{ else }}Class times{{ end }}</strong>
+          <button type="button" id="plan-add-slot">{{ if $zh }}＋ 添加时段{{ else }}＋ Add time slot{{ end }}</button>
+        </div>
+        <div class="plan-slot-scroll">
+        <div class="plan-slot plan-slot-head" aria-hidden="true">
+          <span>{{ if $zh }}星期{{ else }}Day{{ end }}</span>
+          <span>{{ if $zh }}起始节次{{ else }}First period{{ end }}</span>
+          <span>{{ if $zh }}结束节次{{ else }}Last period{{ end }}</span>
+          <span>{{ if $zh }}上课周次{{ else }}Teaching weeks{{ end }}</span>
+          <span>{{ if $zh }}时段地点{{ else }}Slot location{{ end }}</span>
+        </div>
+        <div id="plan-custom-slots"></div>
+        </div>
+        <small id="plan-custom-week-help">{{ if $zh }}不添加时段则暂不排课。周次留空表示每周。{{ else }}Leave the list empty for an unscheduled course. Blank weeks mean every week.{{ end }}</small>
+        <template id="plan-slot-template">
+          <div class="plan-slot">
+            <label><span class="plan-slot-label">{{ if $zh }}星期{{ else }}Day{{ end }}</span>
+              <select name="day">
+              {{ range $i, $day := cond $zh (slice "周一" "周二" "周三" "周四" "周五" "周六" "周日") (slice "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday") }}
+              <option value="{{ $i }}">{{ $day }}</option>
+              {{ end }}
+              </select>
+            </label>
+            <label><span class="plan-slot-label">{{ if $zh }}起始节次{{ else }}First period{{ end }}</span><select name="start"></select></label>
+            <label><span class="plan-slot-label">{{ if $zh }}结束节次{{ else }}Last period{{ end }}</span><select name="end"></select></label>
+            <label><span class="plan-slot-label">{{ if $zh }}上课周次{{ else }}Teaching weeks{{ end }}</span><input name="weeks" placeholder="1-8, 10, 12-16" aria-describedby="plan-custom-week-help" maxlength="100"></label>
+            <label><span class="plan-slot-label">{{ if $zh }}时段地点{{ else }}Slot location{{ end }}</span><input name="location" maxlength="120"></label>
+            <button type="button" class="plan-remove-slot" aria-label="{{ if $zh }}移除此时段{{ else }}Remove time slot{{ end }}">{{ if $zh }}移除{{ else }}Remove{{ end }}</button>
+          </div>
+        </template>
+      </section>
+      <div class="plan-actions">
+        <button type="button" id="plan-custom-cancel" hidden>{{ if $zh }}取消编辑{{ else }}Cancel edit{{ end }}</button>
+        <button type="submit">{{ if $zh }}保存课程{{ else }}Save course{{ end }}</button>
+      </div>
+      <p id="plan-custom-status" role="status"></p>
+    </form>
+  </details>
+  <section id="plan-view">
   <h2 id="plan-credits"></h2>
   <label>{{ if $zh }}教学周{{ else }}Teaching week{{ end }} <select id="plan-week"></select></label>
   <button type="button" id="plan-prev">{{ if $zh }}上一周{{ else }}Previous week{{ end }}</button>
@@ -27,7 +75,15 @@
   <button type="button" id="plan-next">{{ if $zh }}下一周{{ else }}Next week{{ end }}</button>
   <p id="plan-week-note" role="status"></p>
   <p id="plan-conflicts" role="status"></p>
+  <div class="plan-actions">
+    <button type="button" id="plan-fullscreen" aria-pressed="false">{{ if $zh }}全屏{{ else }}Full screen{{ end }}</button>
+    <button type="button" id="plan-ics">{{ if $zh }}导出学期 ICS{{ else }}Export term ICS{{ end }}</button>
+    <a id="plan-google" href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener">{{ if $zh }}导入 Google 日历{{ else }}Import into Google Calendar{{ end }} ↗</a>
+    <button type="button" id="plan-png">{{ if $zh }}下载课表图片{{ else }}Download timetable PNG{{ end }}</button>
+  </div>
+  <p id="plan-export-status" role="status"></p>
   <div class="prose plan-table"><table id="plan-grid"></table></div>
+  </section>
   <section id="plan-scores" hidden><h2>{{ if $zh }}选课参考意愿值{{ else }}Reference preference scores{{ end }}</h2><p><a target="_blank" rel="noopener" href="{{ if $zh }}{{ "tools/course-wish/" | relURL }}{{ else }}{{ "en/tools/course-wish/" | relURL }}{{ end }}">{{ if $zh }}手动计算意愿值{{ else }}Manual preference calculator{{ end }} ↗</a></p><div class="prose"><table><thead><tr>{{ range (cond $zh (slice "课程" "教学班" "容量" "人数" "参考意愿值") (slice "Course" "Section" "Capacity" "Count" "Reference score")) }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody id="plan-score-list"></tbody></table></div></section>
   <h2>{{ if $zh }}未计入课表课程{{ else }}Courses without scheduled slots{{ end }}</h2>
   <div class="prose plan-course-list"><table>
