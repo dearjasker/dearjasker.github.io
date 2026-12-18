@@ -167,3 +167,61 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
 .course-toolbar + p + .course-results { margin-top: 10px; }
 #course-view:fullscreen, #course-view::backdrop { background-color: var(--bg); }
 .course-results table { background-color: var(--bg); color: var(--fg); }
+
+.course-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.course-actions p { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0; }
+.tool-download { border:1px solid var(--line); border-radius:22px; padding:8px 14px; }
+.plan-controls label { display:inline-flex; align-items:center; gap:8px; margin:4px 14px 4px 0; }
+#planner :is(button,select,input[type=search]) { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:4px 9px; }
+#planner button { cursor:pointer; }
+.plan-table { overflow:auto; margin:12px 0 24px; }
+.plan-table table { display:table; min-width:960px; }
+.plan-table td { border:1px solid var(--line); min-width:105px; padding:5px; }
+.plan-block { border-radius:5px; background:var(--panel); padding:4px 6px; font-size:12px; }
+.plan-conflict .plan-block { background:#fae4d3; color:#8b3c20; }
+
+.plan-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px 12px; margin:12px 0; }
+#planner .plan-filters label { display:grid; gap:4px; margin:0; min-width:0; font-size:13px; color:var(--muted); }
+#planner .plan-filters select { width:100%; min-width:0; }
+#planner :is(#plan-results,#plan-selected,#plan-unscheduled,#plan-score-list) { list-style:none; padding:0; margin:12px 0; }
+#plan-results { max-height:16rem; overflow:auto; }
+#planner li { display:flex; justify-content:space-between; gap:12px; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px; }
+#planner button { border-radius:20px; white-space:nowrap; color:var(--accent); align-self:center; }
+#planner button:hover { background:var(--panel); }
+.plan-table { border:1px solid var(--line); border-radius:12px; }
+.plan-table table { margin:0; width:100%; table-layout:fixed; }
+.plan-table th { background:var(--panel); }
+.plan-table td { padding:6px; vertical-align:top; }
+.plan-table td:first-child { color:var(--muted); font-size:12px; }
+.plan-block { border-left:2px solid var(--accent); padding:6px 8px; margin-bottom:3px; }
+.plan-block small { display:block; margin-top:3px; line-height:1.4; }
+#plan-scores { padding:12px 18px; border:1px solid var(--line); border-radius:12px; }
+
+.course-downloads { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.course-actions .course-downloads p { flex-basis:100%; font-size:12px; color:var(--muted); }
+
+.planner-heading { padding-bottom: 14px; }
+.planner-heading .deck { margin-bottom: 10px; }
+.planner-catalog { margin: 0; }
+.course-actions { align-items: center; }
+.course-actions .course-downloads p { flex-basis: auto; order: 2; margin-left: 4px; }
+.course-actions :is(.pill, .tool-download) { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 15px; font-size: 14px; box-sizing: border-box; }
+
+#planner .plan-filters .course-filter-field label { margin:0; }
+#planner .course-select > button { width:100%; border-radius:8px; justify-content:space-between; color:var(--fg); }
+#planner .course-select-panel { min-width:min(190px, 75vw); }
+#planner .course-select-panel input { width:100%; }
+#planner .course-select-options button { width:100%; border:0; border-radius:5px; background:transparent; color:var(--fg); text-align:left; white-space:normal; }
+#planner .course-select-options button:is(:hover,:focus-visible,[aria-pressed="true"]) { background:var(--panel); color:var(--accent); }
+
+.plan-course-list { overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin-bottom:20px; }
+.plan-course-list table { display:table; margin:0; min-width:640px; }
+.plan-course-list th { background:var(--panel); white-space:nowrap; }
+.plan-course-list td { vertical-align:top; }
+.plan-course-list td:nth-child(5) { white-space:pre-line; }
+.plan-course-list tr:last-child td { border-bottom:0; }
+
+#plan-local-guide { margin:.35rem 0 0; font-size:.875rem; }
+#planner h2:has(+ .plan-course-list) { font-size:1.2rem; margin:1rem 0 .45rem; }
+.plan-course-list th, .plan-course-list td { font-size:.85rem; line-height:1.4; padding:.4rem .6rem; }
+.plan-course-list td button { padding:.2rem .45rem; }

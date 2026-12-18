@@ -5,6 +5,7 @@
 </section>
 <div class="terms">
   <a href="{{ if $zh }}{{ "tools/courses/" | relURL }}{{ else }}{{ "en/tools/courses/" | relURL }}{{ end }}">{{ if $zh }}全校开课查询{{ else }}Course Offerings{{ end }} <span aria-hidden="true">↗</span></a>
-  <a href="{{ "tools/course-wish/" | relURL }}">{{ if $zh }}选课数据计算{{ else }}Course Preference Calculator · 中文{{ end }} <span aria-hidden="true">↗</span></a>
+  <a href="{{ if $zh }}{{ "tools/course-wish/" | relURL }}{{ else }}{{ "en/tools/course-wish/" | relURL }}{{ end }}">{{ if $zh }}选课意愿值计算器{{ else }}Course Preference Calculator{{ end }} <span aria-hidden="true">↗</span></a>
+  <a href="{{ if not $zh }}{{ "en/tools/timetable/" | relURL }}{{ else }}{{ "tools/timetable/" | relURL }}{{ end }}">{{ if $zh }}课表设计{{ else }}Timetable planner{{ end }} ↗</a>
 </div>
 {{ end }}

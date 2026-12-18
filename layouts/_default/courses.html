@@ -3,11 +3,17 @@
 <section class="page-head">
   <h1>{{ .Title }}</h1>
   <p class="deck">{{ if $zh }}下方标明数据来源和采集时间。{{ else }}See the data source and capture time below.{{ end }}</p>
-  <a class="text-link" target="_blank" rel="noopener" href="https://byyt.ecnu.edu.cn/student/for-std/lesson-search/index/1069561">{{ if $zh }}使用华东师大账号查询（新标签页）{{ else }}Search with your ECNU account (new tab){{ end }} ↗</a>
+  <div class="course-actions">
+  <a class="pill" target="_blank" rel="noopener" href="https://byyt.ecnu.edu.cn/student/for-std/lesson-search/index/1069561">{{ if $zh }}使用华东师大账号查询{{ else }}Search with your ECNU account{{ end }} ↗</a>
+  <div class="course-downloads">
+    <p id="course-browser">{{ if $zh }}请选择浏览器对应的扩展包{{ else }}Choose the package for your browser{{ end }}</p>
+    <a id="download-chromium" class="tool-download" href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper.zip" | fingerprint).RelPermalink }}" download>Chrome / Edge ZIP ↓</a>
+    <a id="download-firefox" class="tool-download" href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper-Firefox.zip" | fingerprint).RelPermalink }}" download>Firefox ZIP ↓</a>
+  </div>
+  </div>
 </section>
-<details class="wish-form course-guide" open>
+<details id="course-capture-guide" class="wish-form course-guide">
   <summary>{{ if $zh }}从教务系统获取课程{{ else }}Get courses from the university portal{{ end }}</summary>
-  <p><a href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper.zip" | fingerprint).RelPermalink }}" download>{{ if $zh }}下载课程采集扩展 ZIP{{ else }}Download the course capture extension ZIP{{ end }} ↓</a> · <a href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper-Firefox.zip" | fingerprint).RelPermalink }}" download>Firefox ZIP ↓</a></p>
   <ol>
     <li>{{ if $zh }}下载后解压 ZIP。保留解压出的 course-table-helper 文件夹。{{ else }}Download and unzip the ZIP. Keep the extracted course-table-helper folder.{{ end }}</li>
     <li>{{ if $zh }}在浏览器的扩展管理页开启开发人员模式，选择「加载解压缩的扩展」，打开含有 manifest.json 的文件夹。Firefox 可在 <code>about:debugging</code> 临时载入。{{ else }}Open your browser’s extension manager, enable Developer mode, and load the folder containing manifest.json. In Firefox, use <code>about:debugging</code> to load it temporarily.{{ end }}</li>
@@ -16,7 +22,7 @@
     <li>{{ if $zh }}选择学期并查询，等课程表出现后，点击 工具栏里的采集扩展。{{ else }}Select a term and run a search. When the table appears, click the capture extension in the toolbar.{{ end }}</li>
     <li>{{ if $zh }}扩展显示 PAGE 后，刷新本页查看本次采集的记录。若显示 ERR，将鼠标移到图标上查看错误。{{ else }}When the extension shows PAGE, refresh this page to see the captured records. If you see ERR, hover over the extension icon for details.{{ end }}</li>
   </ol>
-  <p>{{ if $zh }}请使用扩展 0.4.4 或以上版本。请替换原扩展目录中的文件，再重新加载。{{ else }}Use extension version 0.4.4 or later. Replace the files in the existing extension folder and reload it.{{ end }}</p>
+  <p>{{ if $zh }}推荐使用扩展 0.4.10 或更新版本。请替换原扩展目录中的文件，再重新加载。{{ else }}We recommend extension version 0.4.10 or later. Replace the files in the existing extension folder and reload it.{{ end }}</p>
   <p>{{ if $zh }}采集结果会保存在本机。以后打开此页即可查看上次的数据，需要更新时再采集。{{ else }}Your last capture is saved on this computer. Reopen this page to view it, and capture again when you want fresh data.{{ end }}</p>
 </details>
 <section class="wish-form courses">
@@ -66,5 +72,5 @@
 </table></div>
 
 </section>
-<script defer src="{{ (resources.Get "js/course-page.js" | fingerprint).RelPermalink }}"></script>
+<script defer src="{{ (slice (resources.Get "js/searchable-filter.js") (resources.Get "js/course-page.js") | resources.Concat "js/course-page-bundle.js" | fingerprint).RelPermalink }}"></script>
 {{ end }}

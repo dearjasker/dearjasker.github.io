@@ -1,26 +1,27 @@
 {{ define "main" }}
+{{ $zh := eq .Lang "zh" }}
 <article class="article">
   <div class="page-head">
-    <p class="eyebrow">华东师范大学 · 选课</p>
+    <p class="eyebrow">{{ if $zh }}华东师范大学 · 选课{{ else }}ECNU · Course enrollment{{ end }}</p>
     <h1>{{ .Title }}</h1>
-    <p class="deck">输入课程人数上限和预选人数，计算参考意愿值。</p>
+    <p class="deck">{{ if $zh }}输入课程人数上限和预选人数，计算参考意愿值。{{ else }}Enter the course capacity and number of applicants to calculate a reference score.{{ end }}</p>
   </div>
   <form class="wish-form" id="wish-form">
     <div class="wish-fields">
-      <label>人数上限 α
+      <label>{{ if $zh }}人数上限 α{{ else }}Capacity α{{ end }}
         <input id="capacity" type="number" inputmode="numeric" min="1" step="1" required>
       </label>
-      <label>预选人数 β
+      <label>{{ if $zh }}预选人数 β{{ else }}Applicants β{{ end }}
         <input id="applicants" type="number" inputmode="numeric" min="0" step="1" required>
       </label>
     </div>
-    <button class="pill" type="submit">计算参考值</button>
+    <button class="pill" type="submit">{{ if $zh }}计算参考值{{ else }}Calculate score{{ end }}</button>
     <output id="wish-result" for="capacity applicants" aria-live="polite"></output>
   </form>
   <div class="prose">
-    <h2>参考公式</h2>
+    <h2>{{ if $zh }}参考公式{{ else }}Reference formula{{ end }}</h2>
     <p>\[\frac{5(2\beta-\alpha)\ln(\beta-\alpha)}{\alpha}\]</p>
-    <p>仅供参考。仅适用于预选人数须大于人数上限情形，建议于选课结束前再次计算修改。</p>
+    <p>{{ if $zh }}仅供参考。仅适用于预选人数须大于人数上限情形，建议于选课结束前再次计算修改。{{ else }}For reference only. The formula applies when applicants exceed capacity. Recheck before enrollment closes.{{ end }}</p>
   </div>
 </article>
 <script src="{{ "js/course-wish.js" | relURL }}" defer></script>

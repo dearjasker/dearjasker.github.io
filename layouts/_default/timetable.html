@@ -1,0 +1,44 @@
+{{ define "main" }}
+{{ $zh := eq .Lang "zh" }}
+<section class="page-head planner-heading"><h1>{{ .Title }}</h1><p class="deck">{{ if $zh }}按学期保存自己的课表。{{ else }}Build and save a timetable for each term.{{ end }}</p>
+<p class="planner-catalog"><a target="_blank" rel="noopener" class="pill" href="{{ if $zh }}{{ "tools/courses/" | relURL }}{{ else }}{{ "en/tools/courses/" | relURL }}{{ end }}">{{ if $zh }}查询完整课程列表{{ else }}Browse all course offerings{{ end }} ↗</a></p></section>
+<section id="planner" data-courses="{{ "data/course-snapshot.json" | relURL }}">
+  <div class="wish-form plan-controls">
+    <p>{{ if $zh }}2026–2027 学年{{ else }}2026–2027 Academic Year{{ end }}</p>
+    <label>{{ if $zh }}数据来源{{ else }}Data source{{ end }} <select id="plan-source"><option value="cloud">{{ if $zh }}云端课表{{ else }}Cloud snapshot{{ end }}</option><option value="local">{{ if $zh }}本地课表（扩展采集）{{ else }}Local captures (extension){{ end }}</option></select></label>
+    <label>{{ if $zh }}学期{{ else }}Term{{ end }} <select id="plan-term"></select></label>
+    <label><input type="checkbox" id="plan-selection"> {{ if $zh }}选课模式{{ else }}Enrollment mode{{ end }}</label>
+    <label>{{ if $zh }}课程搜索{{ else }}Search courses{{ end }} <input id="plan-search" type="search" placeholder="{{ if $zh }}课程名、代码或教师{{ else }}Name, code or instructor{{ end }}"></label>
+    <div class="plan-filters">
+      {{ $labels := cond $zh (slice "院系" "教师" "课程类型" "学分" "星期" "校区" "人数") (slice "Department" "Instructor" "Course type" "Credits" "Day" "Campus" "Enrollment") }}
+      {{ range $i, $key := slice "dept" "teacher" "type" "credit" "day" "campus" "count" }}
+        <label>{{ index $labels $i }} <select id="plan-{{ $key }}"></select></label>
+      {{ end }}
+    </div>
+    <p id="plan-status" role="status"></p>
+    <p id="plan-local-guide" hidden>{{ if $zh }}请前往 <a target="_blank" rel="noopener" href="{{ "tools/courses/" | relURL }}#course-capture-guide">全校开课查询 ↗</a>，按「从教务系统获取课程」的步骤采集所选学期，再刷新本页。{{ else }}Open <a target="_blank" rel="noopener" href="{{ "en/tools/courses/" | relURL }}#course-capture-guide">All Course Offerings ↗</a>, follow the university portal instructions to capture the selected term, then refresh this page.{{ end }}</p>
+    <ul id="plan-results"></ul>
+    <button type="button" id="plan-more" hidden>{{ if $zh }}显示更多{{ else }}Show more{{ end }}</button>
+  </div>
+  <h2 id="plan-credits"></h2>
+  <label>{{ if $zh }}教学周{{ else }}Teaching week{{ end }} <select id="plan-week"></select></label>
+  <button type="button" id="plan-prev">{{ if $zh }}上一周{{ else }}Previous week{{ end }}</button>
+  <button type="button" id="plan-today">{{ if $zh }}当前周{{ else }}Current week{{ end }}</button>
+  <button type="button" id="plan-next">{{ if $zh }}下一周{{ else }}Next week{{ end }}</button>
+  <p id="plan-week-note" role="status"></p>
+  <p id="plan-conflicts" role="status"></p>
+  <div class="prose plan-table"><table id="plan-grid"></table></div>
+  <section id="plan-scores" hidden><h2>{{ if $zh }}选课参考意愿值{{ else }}Reference preference scores{{ end }}</h2><p><a target="_blank" rel="noopener" href="{{ if $zh }}{{ "tools/course-wish/" | relURL }}{{ else }}{{ "en/tools/course-wish/" | relURL }}{{ end }}">{{ if $zh }}手动计算意愿值{{ else }}Manual preference calculator{{ end }} ↗</a></p><div class="prose"><table><thead><tr>{{ range (cond $zh (slice "课程" "教学班" "容量" "人数" "参考意愿值") (slice "Course" "Section" "Capacity" "Count" "Reference score")) }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody id="plan-score-list"></tbody></table></div></section>
+  <h2>{{ if $zh }}未计入课表课程{{ else }}Courses without scheduled slots{{ end }}</h2>
+  <div class="prose plan-course-list"><table>
+    <thead><tr>{{ range (cond $zh (slice "课程" "教学班" "学分" "教师" "时间地点" "操作") (slice "Course" "Section" "Credits" "Instructor" "Time and location" "Action")) }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead>
+    <tbody id="plan-unscheduled"></tbody>
+  </table></div>
+  <h2>{{ if $zh }}已添加课程{{ else }}Added courses{{ end }}</h2>
+  <div class="prose plan-course-list"><table>
+    <thead><tr>{{ range (cond $zh (slice "课程" "教学班" "学分" "教师" "时间地点" "操作") (slice "Course" "Section" "Credits" "Instructor" "Time and location" "Action")) }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead>
+    <tbody id="plan-selected"></tbody>
+  </table></div>
+</section>
+<script defer src="{{ (slice (resources.Get "js/searchable-filter.js") (resources.Get "js/timetable.js") | resources.Concat "js/timetable-bundle.js" | fingerprint).RelPermalink }}"></script>
+{{ end }}
