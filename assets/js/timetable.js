@@ -196,6 +196,7 @@ function render() {
   }
   const body = grid.createTBody();
   let conflict = false;
+  const previousCells = [];
   times.forEach((time, index) => {
     const period = index + 1;
     const line = body.insertRow();
@@ -213,6 +214,17 @@ function render() {
         if (!byCourse.has(row)) byCourse.set(row, []);
         byCourse.get(row).push(slot);
       }
+      cell.dataset.column = day + 1;
+      const signature = JSON.stringify([overlap, [...byCourse].map(([row, slots]) => [
+        identity(row), [...new Set(slots.map(slot => JSON.stringify([week.value ? '' : slot.weeks, slot.location])))].sort()
+      ])]);
+      const previous = previousCells[day];
+      if (byCourse.size && previous?.signature === signature) {
+        previous.cell.rowSpan += 1;
+        cell.remove();
+        return;
+      }
+      previousCells[day] = {cell, signature};
       for (const [row, slots] of byCourse) {
         const block = document.createElement('div');
         block.className = 'plan-block';
@@ -410,16 +422,42 @@ element('png').addEventListener('click', () => {
     }
     return lines;
   }
-  const rows = [...grid.rows].map(row => [...row.cells].map((cell, index) => ({
-    lines: (cell.children.length && index > 0
-      ? [...cell.children].flatMap(block => [...block.children].map(item => item.textContent))
-      : [cell.textContent]).flatMap(text => wrap(text, columns[index] - padding * 2)),
-    conflict: cell.classList.contains('plan-conflict')
-  })));
-  const heights = rows.map(row => Math.max(...row.map(cell => cell.lines.length)) * lineHeight + padding * 2);
+  const cardPadding = 8;
+  const cardGap = 4;
+  const cardHeight = card => card.length * lineHeight + 2 * cardPadding;
+  const rows = [...grid.rows].map((row, rowIndex) => [...row.cells].map((cell, index) => {
+    const column = rowIndex === 0 ? index : Number(cell.dataset.column || 0);
+    const cards = [...cell.querySelectorAll('.plan-block')].map(block =>
+      [...block.children].flatMap((part, partIndex) => {
+        ctx.font = partIndex === 0 ? 'bold ' + font : font;
+        return wrap(part.textContent, columns[column] - 2 * (cardGap + cardPadding))
+          .map(text => ({text, bold: partIndex === 0}));
+      }));
+    ctx.font = font;
+    return {
+      column, span: cell.rowSpan, cards,
+      lines: cards.length ? [] : wrap(cell.textContent, columns[column] - 2 * padding),
+      conflict: cell.classList.contains('plan-conflict')
+    };
+  }));
+  const heights = rows.map(() => 38);
+  rows.forEach((row, index) => {
+    for (const cell of row) {
+      const needed = cell.cards.length
+        ? cell.cards.reduce((sum, card) => sum + cardHeight(card) + cardGap, cardGap)
+        : cell.lines.length * lineHeight + padding * 2;
+      const available = heights.slice(index, index + cell.span).reduce((sum, value) => sum + value, 0);
+      if (needed > available) {
+        for (let offset = 0; offset < cell.span; offset++) {
+          heights[index + offset] += Math.ceil((needed - available) / cell.span);
+        }
+      }
+    }
+  });
   const width = columns.reduce((sum, value) => sum + value, 0);
   const titleHeight = 72;
-  const height = heights.reduce((sum, value) => sum + value, titleHeight);
+  const gridBottom = heights.reduce((sum, value) => sum + value, titleHeight);
+  const height = gridBottom + 58;
   const scale = Math.min(2, 8192 / Math.max(width, height));
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
@@ -433,18 +471,48 @@ element('png').addEventListener('click', () => {
   ctx.fillText([term.selectedOptions[0]?.text, week.selectedOptions[0]?.text, element('credits').textContent].join(' · '), 14, 52);
   let y = titleHeight;
   rows.forEach((row, rowIndex) => {
-    let x = 0;
-    row.forEach(({lines, conflict}, column) => {
+    row.forEach(({column, span, lines, cards, conflict}) => {
+      const x = columns.slice(0, column).reduce((sum, value) => sum + value, 0);
+      const cellWidth = columns[column];
+      const cellHeight = heights.slice(rowIndex, rowIndex + span).reduce((sum, value) => sum + value, 0);
       ctx.fillStyle = conflict ? '#fbe7db' : rowIndex === 0 || column === 0 ? '#eeefe8' : '#fafaf7';
-      ctx.fillRect(x, y, columns[column], heights[rowIndex]);
+      ctx.fillRect(x, y, cellWidth, cellHeight);
       ctx.strokeStyle = '#d9ddd5';
-      ctx.strokeRect(x + .5, y + .5, columns[column] - 1, heights[rowIndex] - 1);
+      ctx.strokeRect(x + .5, y + .5, cellWidth - 1, cellHeight - 1);
       ctx.fillStyle = '#232a26';
+      ctx.font = font;
       lines.forEach((line, index) => ctx.fillText(line, x + padding, y + padding + 13 + index * lineHeight));
-      x += columns[column];
+      let top = y + cardGap;
+      cards.forEach(card => {
+        const boxHeight = cards.length === 1 ? cellHeight - 2 * cardGap : cardHeight(card);
+        const left = x + cardGap;
+        ctx.beginPath();
+        ctx.roundRect(left, top, cellWidth - 2 * cardGap, boxHeight, 6);
+        ctx.fillStyle = conflict ? '#fff2e9' : '#eeefe8';
+        ctx.fill();
+        ctx.strokeStyle = '#93aaa0';
+        ctx.stroke();
+        ctx.fillStyle = '#232a26';
+        for (const [lineIndex, line] of card.entries()) {
+          ctx.font = line.bold ? 'bold ' + font : font;
+          ctx.fillText(line.text, left + cardPadding, top + cardPadding + 13 + lineIndex * lineHeight);
+        }
+        top += boxHeight + cardGap;
+      });
     });
     y += heights[rowIndex];
   });
+  const date = new Intl.DateTimeFormat(document.documentElement.lang, {dateStyle:'medium'}).format(new Date());
+  const site = 'https://dearjasker.github.io' + (zh ? '' : '/en') + '/tools/timetable/';
+  const dataSource = source.value === 'local'
+    ? (zh ? '教务系统 · 扩展本地采集' : 'University portal · browser capture')
+    : (zh ? '教务系统 · 云端课程快照' : 'University portal · cloud snapshot');
+  ctx.font = font;
+  ctx.fillStyle = '#46564e';
+  ctx.fillText('Cassian Lin · ' + site, 14, gridBottom + 22);
+  ctx.fillText((zh ? '下载日期 ' : 'Downloaded ') + date + '  ·  ' + (zh ? '数据来源 ' : 'Data source ') +
+    dataSource + (selected().some(row => row[13]) ? (zh ? ' · 含手动排课' : ' · includes manual scheduling') : ''),
+    14, gridBottom + 43);
   canvas.toBlob(blob => {
     if (blob) downloadExport(blob, '.png');
     exportStatus.textContent = blob ? '' : (zh ? '课表图片生成失败。' : 'Could not generate the timetable image.');

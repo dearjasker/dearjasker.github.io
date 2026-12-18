@@ -299,3 +299,13 @@ html[data-theme="light"] .prose img[src$="/yike-wechat.jpg"] {
 }
 .plan-slot-scroll { overflow-x:auto; padding:0 3px 3px; }
 .plan-slot-scroll .plan-slot { min-width:42rem; }
+
+.plan-table td[rowspan]:has(> .plan-block:only-child) { padding:0; position:relative; }
+.plan-table td[rowspan] > .plan-block:only-child { min-height:100%; margin:0; }
+.plan-table td[rowspan]:has(> .plan-block:only-child)::before {
+  content:""; position:absolute; inset:5px; pointer-events:none;
+  border:1px solid var(--line); border-radius:8px; background:var(--panel);
+}
+.plan-table td[rowspan] > .plan-block:only-child {
+  position:relative; background:none; border:0; padding:10px 12px;
+}
