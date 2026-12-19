@@ -3,11 +3,17 @@
 <section class="page-head planner-heading"><h1>{{ .Title }}</h1><p class="deck">{{ if $zh }}按学期保存自己的课表。{{ else }}Build and save a timetable for each term.{{ end }}</p>
 <p class="planner-catalog"><a target="_blank" rel="noopener" class="pill" href="{{ if $zh }}{{ "tools/courses/" | relURL }}{{ else }}{{ "en/tools/courses/" | relURL }}{{ end }}">{{ if $zh }}查询完整课程列表{{ else }}Browse all course offerings{{ end }} ↗</a></p></section>
 <section id="planner" data-courses="{{ "data/course-snapshot.json" | relURL }}">
+  <fieldset id="plan-add-method" hidden>
+    <legend>{{ if $zh }}添加课程{{ else }}Add courses{{ end }}</legend>
+    <label><input type="radio" name="plan-method" value="manual" checked><span>{{ if $zh }}自行选课{{ else }}Choose courses{{ end }}</span></label>
+    <label><input type="radio" name="plan-method" value="extension"><span>{{ if $zh }}扩展导入{{ else }}Import with extension{{ end }}</span></label>
+  </fieldset>
   <div class="wish-form plan-controls">
     <p>{{ if $zh }}2026–2027 学年{{ else }}2026–2027 Academic Year{{ end }}</p>
     <label>{{ if $zh }}数据来源{{ else }}Data source{{ end }} <select id="plan-source"><option value="cloud">{{ if $zh }}云端课表{{ else }}Cloud snapshot{{ end }}</option><option value="local">{{ if $zh }}本地课表（扩展采集）{{ else }}Local captures (extension){{ end }}</option></select></label>
     <label>{{ if $zh }}学期{{ else }}Term{{ end }} <select id="plan-term"></select></label>
     <label><input type="checkbox" id="plan-selection"> {{ if $zh }}选课模式{{ else }}Enrollment mode{{ end }}</label>
+    <div id="plan-manual-controls">
     <label>{{ if $zh }}课程搜索{{ else }}Search courses{{ end }} <input id="plan-search" type="search" placeholder="{{ if $zh }}课程名、代码或教师{{ else }}Name, code or instructor{{ end }}"></label>
     <div class="plan-filters">
       {{ $labels := cond $zh (slice "院系" "教师" "课程类型" "学分" "星期" "校区" "人数") (slice "Department" "Instructor" "Course type" "Credits" "Day" "Campus" "Enrollment") }}
@@ -19,6 +25,17 @@
     <p id="plan-local-guide" hidden>{{ if $zh }}请前往 <a target="_blank" rel="noopener" href="{{ "tools/courses/" | relURL }}#course-capture-guide">全校开课查询 ↗</a>，按「从教务系统获取课程」的步骤采集所选学期，再刷新本页。{{ else }}Open <a target="_blank" rel="noopener" href="{{ "en/tools/courses/" | relURL }}#course-capture-guide">All Course Offerings ↗</a>, follow the university portal instructions to capture the selected term, then refresh this page.{{ end }}</p>
     <ul id="plan-results"></ul>
     <button type="button" id="plan-more" hidden>{{ if $zh }}显示更多{{ else }}Show more{{ end }}</button>
+    </div>
+    <div id="plan-import-guide" hidden>
+      <p>{{ if $zh }}在教务课表选「全部周次」并用扩展采集，再在这里选择同一学期后导入。{{ else }}Choose All weeks in the university portal, capture with the extension, then select the same term here.{{ end }}</p>
+      <div class="plan-actions">
+    <button type="button" id="plan-import-personal">{{ if $zh }}导入教务个人课表{{ else }}Import university timetable{{ end }}</button>
+        <a href="https://byyt.ecnu.edu.cn/student/for-std/course-table" target="_blank" rel="noopener">{{ if $zh }}打开教务课表{{ else }}Open university timetable{{ end }} ↗</a>
+
+      </div>
+      {{ partial "course-downloads.html" . }}
+      <p id="plan-import-status" role="status"></p>
+    </div>
   </div>
   <details id="plan-custom" class="wish-form plan-custom">
     <summary>{{ if $zh }}添加自定义课程{{ else }}Add a custom course{{ end }}</summary>

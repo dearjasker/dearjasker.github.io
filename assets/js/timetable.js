@@ -626,3 +626,52 @@ customForm.addEventListener('submit', event => {
   resetCustomForm();
   customStatus.textContent = zh ? '已保存 · ' + title : 'Saved · ' + title;
 });
+
+{
+  const importer = element('import-personal');
+  const methods = element('add-method');
+  const importStatus = element('import-status');
+  methods.hidden = false;
+  methods.addEventListener('change', event => {
+    const importing = event.target.value === 'extension';
+    element('import-guide').hidden = !importing;
+    element('manual-controls').hidden = importing;
+    element('custom').hidden = importing;
+  });
+  importer.addEventListener('click', () => {
+    importStatus.textContent = zh ? '请先在教务个人课表页使用扩展采集，然后选择对应学期。'
+      : 'First capture your timetable with the extension, then select its term here.';
+    window.dispatchEvent(new Event('ecnu-request-timetable'));
+  });
+  window.addEventListener('ecnu-personal-timetable', event => {
+    let payload;
+    try { payload = JSON.parse(event.detail); } catch { return; }
+    if (!Array.isArray(payload?.sections) || !payload.sections.length) return;
+    if (term.value !== payload.semester) {
+      importStatus.textContent = zh ? '请切换至采集时的学期再导入。' : 'Select the captured term before importing.';
+      return;
+    }
+    const matches = new Map();
+    const unmatched = new Set();
+    for (const section of payload.sections) {
+      const candidates = catalog.filter(row => row[0] === term.value && row[6].toUpperCase() === section);
+      if (candidates.length === 1) matches.set(identity(candidates[0]), candidates[0]);
+      else unmatched.add(section);
+    }
+    const rows = selected().slice();
+    for (const [id, row] of matches) {
+      if (!rows.some(other => identity(other) === id)) rows.push(row);
+    }
+    const count = rows.length - selected().length;
+    const label = term.selectedOptions[0].text;
+    const missing = unmatched.size ? (zh ? ' 未匹配：' : ' Unmatched: ') + [...unmatched].join('、') : '';
+    if (!count) {
+      importStatus.textContent = (zh ? '没有可新增的匹配课程。' : 'No new matching courses.') + missing;
+      return;
+    }
+    if (!window.confirm((zh ? '将 ' + count + ' 个已匹配教学班添加到「' + label + '」？'
+      : 'Add ' + count + ' matching sections to ' + label + '?') + missing)) return;
+    update(rows);
+    importStatus.textContent = (zh ? '已添加 ' + count + ' 个教学班。' : 'Added ' + count + ' sections.') + missing;
+  });
+}

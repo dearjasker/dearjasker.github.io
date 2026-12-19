@@ -1,0 +1,7 @@
+{{ $zh := eq .Lang "zh" }}
+  <div class="course-downloads">
+    <p id="course-browser">{{ if $zh }}请选择浏览器对应的扩展包{{ else }}Choose the package for your browser{{ end }}</p>
+    <a id="download-chromium" class="tool-download" href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper.zip" | fingerprint).RelPermalink }}" download>Chrome / Edge ZIP ↓</a>
+    <a id="download-firefox" class="tool-download" href="{{ (resources.Get "downloads/ECNU-Course-Table-Helper-Firefox.zip" | fingerprint).RelPermalink }}" download>Firefox ZIP ↓</a>
+  </div>
+<script defer src="{{ (resources.Get "js/course-downloads.js" | fingerprint).RelPermalink }}"></script>
