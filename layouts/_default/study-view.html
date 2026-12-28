@@ -1,6 +1,14 @@
 {{ define "main" }}
-<section class="page-head">
-  <h1>{{ .Title }}</h1>
+<section class="page-head" style="padding-block:1.25rem .75rem">
+  <h1 id="pdf-title" style="font-size:1.5rem;margin:.25rem 0">{{ .Title }}</h1>
+  <p id="pdf-source" class="deck" hidden></p>
+  {{ $lang := .Lang }}
+  {{ range .Site.Data.study.courses }}
+    {{ $course := . }}
+    {{ range .files }}
+      <span class="pdf-record" hidden data-file="{{ .path }}" data-name="{{ index .name $lang }}" data-source="{{ index $course.name $lang }} · {{ index $course.term $lang }} · {{ index $course.instructor $lang }}"></span>
+    {{ end }}
+  {{ end }}
   <p id="pdf-status" role="status"></p>
   <a id="pdf-file" class="text-link" hidden>{{ if eq .Lang "zh" }}下载原文件 ↓{{ else }}Download PDF ↓{{ end }}</a>
 </section>

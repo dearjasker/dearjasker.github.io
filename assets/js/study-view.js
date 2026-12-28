@@ -3,11 +3,15 @@ const status = document.querySelector('#pdf-status');
 const pages = document.querySelector('#pdf-pages');
 const download = document.querySelector('#pdf-file');
 const file = new URLSearchParams(location.search).get('file');
-const valid = /^downloads\/study\/(?:[\w-]+\/)+[\w-]+\.pdf$/.test(file || '');
-if (!valid) {
+const record = [...document.querySelectorAll('.pdf-record')].find(item => item.dataset.file === file);
+if (!record) {
   status.textContent = zh ? '找不到资料。' : 'File not found.';
 } else {
   const url = pages.dataset.root + file.slice('downloads/study/'.length);
+  document.querySelector('#pdf-title').textContent = record.dataset.name;
+  const source = document.querySelector('#pdf-source');
+  source.textContent = (zh ? '文件来源 · ECNU 学习资料 · ' : 'Source · ECNU Study Materials · ') + record.dataset.source;
+  source.hidden = false;
   download.href = url;
   download.download = '';
   download.hidden = false;
@@ -16,14 +20,22 @@ if (!valid) {
     const library = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
     const pdfjs = await import(library + 'pdf.min.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = library + 'pdf.worker.min.mjs';
-    const pdf = await pdfjs.getDocument(url).promise;
+    const pdf = await pdfjs.getDocument({
+      url,
+      cMapUrl: new URL('../cmaps/', library).href,
+      cMapPacked: true,
+      standardFontDataUrl: new URL('../standard_fonts/', library).href,
+      disableFontFace: true
+    }).promise;
     for (let number = 1; number <= pdf.numPages; number++) {
       const page = await pdf.getPage(number);
       const viewport = page.getViewport({scale:1.7});
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
-      canvas.style.maxWidth = '100%';
+      canvas.style.width = 'min(100%, ' + Math.floor(viewport.width / viewport.height * 74) + 'svh)';
+      canvas.style.justifySelf = 'center';
+      canvas.style.border = '1px solid var(--line)';
       canvas.style.height = 'auto';
       canvas.setAttribute('aria-label', zh ? '第 ' + number + ' 页' : 'Page ' + number);
       await page.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
