@@ -31,7 +31,7 @@
           {{ if $items }}
           <ul>
             {{ range $items }}
-            <li><a href="{{ .path | relURL }}" download><span>{{ index .name $lang }}</span><span aria-hidden="true">↓</span></a></li>
+            <li><a href="{{ .path | relURL }}" target="_blank" rel="noopener"><span>{{ index .name $lang }}</span><span aria-hidden="true">↗</span></a></li>
             {{ end }}
           </ul>
           {{ else }}<p>{{ if $zh }}暂无文件{{ else }}No files yet{{ end }}</p>{{ end }}

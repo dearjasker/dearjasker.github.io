@@ -40,6 +40,18 @@ courses:
       - category: notes
         name: {zh: 第 4 章 · 线性映射, en: Chapter 4 · Linear maps}
         path: downloads/study/2026-fall/higher-algebra-i/chapter-4.pdf
+      - category: quizzes
+        name: {zh: 阶段性小测验卷（1）, en: Quiz 1}
+        path: downloads/study/2026-fall/higher-algebra-i/quiz-1.pdf
+      - category: quizzes
+        name: {zh: 阶段性小测验卷（2）, en: Quiz 2}
+        path: downloads/study/2026-fall/higher-algebra-i/quiz-2.pdf
+      - category: quizzes
+        name: {zh: 阶段性小测验卷（3）, en: Quiz 3}
+        path: downloads/study/2026-fall/higher-algebra-i/quiz-3.pdf
+      - category: exams
+        name: {zh: 期中考试, en: Midterm exam}
+        path: downloads/study/2026-fall/higher-algebra-i/midterm.pdf
 categories:
   - {id: notes, zh: 讲义, en: Lecture notes}
   - {id: quizzes, zh: 小测, en: Quizzes}
