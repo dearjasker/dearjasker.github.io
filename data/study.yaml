@@ -1,0 +1,30 @@
+courses:
+  - name: {zh: 数学分析I, en: Mathematical Analysis I}
+    term: {zh: 2026秋季学期, en: Fall 2026}
+    instructor: {zh: 戴浩晖, en: Dai Haohui}
+    files:
+      - category: quizzes
+        name: {zh: 第 1 次作业测试, en: Worksheet 1}
+        path: downloads/study/2026-fall/analysis-i/quiz-1.pdf
+      - category: quizzes
+        name: {zh: 第 2 次作业测试, en: Worksheet 2}
+        path: downloads/study/2026-fall/analysis-i/quiz-2.pdf
+      - category: quizzes
+        name: {zh: 第 3 次作业测试, en: Worksheet 3}
+        path: downloads/study/2026-fall/analysis-i/quiz-3.pdf
+      - category: quizzes
+        name: {zh: 第 4 次作业练习, en: Worksheet 4}
+        path: downloads/study/2026-fall/analysis-i/quiz-4.pdf
+      - category: quizzes
+        name: {zh: 第 5 次作业练习, en: Worksheet 5}
+        path: downloads/study/2026-fall/analysis-i/quiz-5.pdf
+      - category: exams
+        name: {zh: 期中考试, en: Midterm exam}
+        path: downloads/study/2026-fall/analysis-i/midterm.pdf
+  - name: {zh: 高等代数I, en: Higher Algebra I}
+    term: {zh: 2026秋季学期, en: Fall 2026}
+    instructor: {zh: 陆俊, en: Lu Jun}
+categories:
+  - {id: notes, zh: 讲义, en: Lecture notes}
+  - {id: quizzes, zh: 小测, en: Quizzes}
+  - {id: exams, zh: 考试, en: Exams}
