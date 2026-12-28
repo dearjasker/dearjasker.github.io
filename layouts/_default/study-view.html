@@ -1,0 +1,9 @@
+{{ define "main" }}
+<section class="page-head">
+  <h1>{{ .Title }}</h1>
+  <p id="pdf-status" role="status"></p>
+  <a id="pdf-file" class="text-link" hidden>{{ if eq .Lang "zh" }}下载原文件 ↓{{ else }}Download PDF ↓{{ end }}</a>
+</section>
+<div id="pdf-pages" data-root="{{ "downloads/study/" | relURL }}" style="display:grid;gap:1rem;margin-bottom:3rem"></div>
+<script type="module" src="{{ (resources.Get "js/study-view.js" | fingerprint).RelPermalink }}"></script>
+{{ end }}
