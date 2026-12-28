@@ -24,6 +24,22 @@ courses:
   - name: {zh: 高等代数I, en: Higher Algebra I}
     term: {zh: 2026秋季学期, en: Fall 2026}
     instructor: {zh: 陆俊, en: Lu Jun}
+    files:
+      - category: notes
+        name: {zh: 第 0 章 · 背景知识, en: Chapter 0 · Background knowledge}
+        path: downloads/study/2026-fall/higher-algebra-i/chapter-0.pdf
+      - category: notes
+        name: {zh: 第 1 章 · 数域, en: Chapter 1 · Number fields}
+        path: downloads/study/2026-fall/higher-algebra-i/chapter-1.pdf
+      - category: notes
+        name: {zh: 第 2 章 · 多项式, en: Chapter 2 · Polynomials}
+        path: downloads/study/2026-fall/higher-algebra-i/chapter-2.pdf
+      - category: notes
+        name: {zh: 第 3 章 · 线性方程组, en: Chapter 3 · Systems of linear equations}
+        path: downloads/study/2026-fall/higher-algebra-i/chapter-3.pdf
+      - category: notes
+        name: {zh: 第 4 章 · 线性映射, en: Chapter 4 · Linear maps}
+        path: downloads/study/2026-fall/higher-algebra-i/chapter-4.pdf
 categories:
   - {id: notes, zh: 讲义, en: Lecture notes}
   - {id: quizzes, zh: 小测, en: Quizzes}
