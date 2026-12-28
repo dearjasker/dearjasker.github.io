@@ -29,11 +29,13 @@ if (!record) {
     }).promise;
     for (let number = 1; number <= pdf.numPages; number++) {
       const page = await pdf.getPage(number);
-      const viewport = page.getViewport({scale:1.7});
+      const natural = page.getViewport({scale:1});
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({scale:Math.min(2400, pages.clientWidth * density) / natural.width});
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
-      canvas.style.width = 'min(100%, ' + Math.floor(viewport.width / viewport.height * 74) + 'svh)';
+      canvas.style.width = '100%';
       canvas.style.justifySelf = 'center';
       canvas.style.border = '1px solid var(--line)';
       canvas.style.height = 'auto';
