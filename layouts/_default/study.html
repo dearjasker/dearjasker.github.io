@@ -5,6 +5,9 @@
   <a class="text-link" href="{{ (cond $zh "tools/" "en/tools/") | relURL }}">← {{ if $zh }}ECNU 工具{{ else }}ECNU Tools{{ end }}</a>
   <h1>{{ .Title }}</h1>
   <p class="deck">{{ if $zh }}按课程和学期查找讲义、小测与试卷。{{ else }}Find lecture notes, quizzes and exams by course and term.{{ end }}</p>
+  {{ with .Site.Data.study.updated }}
+  <p class="deck"><small>{{ if $zh }}最近更新{{ else }}Last updated{{ end }} <time datetime="{{ . }}">{{ . }}</time></small></p>
+  {{ end }}
 </section>
 <div class="study-filters" hidden>
   <label>{{ if $zh }}搜索课程{{ else }}Search courses{{ end }}<input id="study-search" type="search" placeholder="{{ if $zh }}课程名称或姓名{{ else }}Course or instructor{{ end }}"></label>
