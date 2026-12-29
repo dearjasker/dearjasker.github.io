@@ -3,6 +3,24 @@ courses:
     term: {zh: 2026秋季学期, en: Fall 2026}
     instructor: {zh: 戴浩晖, en: Dai Haohui}
     files:
+      - category: notes
+        name: {zh: 第 1 章 · 实数集与函数, en: Chapter 1 · Real numbers and functions}
+        path: downloads/study/2026-fall/analysis-i/chapter-1.pdf
+      - category: notes
+        name: {zh: 第 2 章 · 数列极限, en: Chapter 2 · Limits of sequences}
+        path: downloads/study/2026-fall/analysis-i/chapter-2.pdf
+      - category: notes
+        name: {zh: 第 3 章 · 函数极限, en: Chapter 3 · Limits of functions}
+        path: downloads/study/2026-fall/analysis-i/chapter-3.pdf
+      - category: notes
+        name: {zh: 第 4 章 · 连续函数, en: Chapter 4 · Continuous functions}
+        path: downloads/study/2026-fall/analysis-i/chapter-4.pdf
+      - category: notes
+        name: {zh: 第 5 章 · 导数与微分, en: Chapter 5 · Derivatives and differentiation}
+        path: downloads/study/2026-fall/analysis-i/chapter-5.pdf
+      - category: notes
+        name: {zh: 第 6 章 · 中值定理及其应用, en: Chapter 6 · Mean value theorems and applications}
+        path: downloads/study/2026-fall/analysis-i/chapter-6.pdf
       - category: quizzes
         name: {zh: 第 1 次作业测试, en: Worksheet 1}
         path: downloads/study/2026-fall/analysis-i/quiz-1.pdf
