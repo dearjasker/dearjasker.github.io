@@ -21,6 +21,9 @@ courses:
       - category: notes
         name: {zh: 第 6 章 / 中值定理及其应用, en: Chapter 6 / Mean value theorems and applications}
         path: downloads/study/2026-fall/analysis-i/chapter-6.pdf
+      - category: notes
+        name: {zh: 第 7 章 / 实数的完备性（部分）, en: Chapter 7 / Completeness of the real numbers (partial)}
+        path: downloads/study/2026-fall/analysis-i/chapter-7.pdf
       - category: quizzes
         name: {zh: 第 1 次作业测试, en: Worksheet 1}
         path: downloads/study/2026-fall/analysis-i/quiz-1.pdf
