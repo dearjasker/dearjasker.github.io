@@ -50,7 +50,7 @@ function refreshWeeks() {
     const monday = start + (n - 1) * weekLength;
     const dates = weekFormat.format(monday) + '–' + weekFormat.format(monday + 6 * 86400000);
     const label = zh ? '第 ' + n + ' 周' : 'Week ' + n;
-    week.add(new Option(label + ' · ' + dates + (n >= 17 ? (zh ? ' · 考试周' : ' · Exams') : ''), n));
+    week.add(new Option(label + ' / ' + dates + (n >= 17 ? (zh ? ' / 考试周' : ' / Exams') : ''), n));
   }
 }
 function setWeek(value) {
@@ -98,7 +98,7 @@ function score(row) {
   const difference = Number(row[5]) - capacity;
   if (capacity <= 0 || difference <= 0) return zh ? '意愿值不适用' : 'Preference score unavailable';
   const value = 5 * (1 + 2 * difference / capacity) * Math.log(difference);
-  return value > 100 ? (zh ? '理论值超过 100，建议全部投入' : 'Above 100 · consider using all points')
+  return value > 100 ? (zh ? '理论值超过 100，建议全部投入' : 'Above 100 / consider using all points')
     : (zh ? '参考意愿值 ' : 'Reference score ') + value.toFixed(2);
 }
 
@@ -114,7 +114,7 @@ function update(rows) {
 
 function listItem(row, add) {
   const item = document.createElement('li');
-  const label = [row[2], row[6], row[8], row[9]].filter(Boolean).join(' · ');
+  const label = [row[2], row[6], row[8], row[9]].filter(Boolean).join(' / ');
   const text = document.createElement('span');
   text.textContent = label;
   item.append(text);
@@ -162,7 +162,7 @@ function render() {
   element('next').disabled = !termStarts[term.value] || week.value === '18';
   const rows = selected();
   const credits = rows.reduce((total, row) => total + (Number(row[7]) || 0), 0);
-  element('credits').textContent = (zh ? '本学期总学分 · ' : 'Total term credits · ') + Number(credits.toFixed(2));
+  element('credits').textContent = (zh ? '本学期总学分：' : 'Total term credits: ') + Number(credits.toFixed(2));
   const key = search.value.trim().toLowerCase();
   const active = filters.map(([id, values]) => [element(id).value, values]).filter(([value]) => value);
   const results = catalog.filter(row => row[0] === term.value &&
@@ -175,7 +175,7 @@ function render() {
   element('local-guide').hidden = !needsCapture;
   element('status').textContent = needsCapture
     ? (zh ? '本地暂无所选学期的课程。' : 'No local courses for the selected term.')
-    : (zh ? '匹配课程 · ' : 'Matches: ') + results.length;
+    : (zh ? '匹配课程：' : 'Matches: ') + results.length;
   element('scores').hidden = !mode.checked;
   element('score-list').replaceChildren(...(mode.checked ? rows.map(row => {
     const item = document.createElement('tr');
@@ -200,7 +200,7 @@ function render() {
   times.forEach((time, index) => {
     const period = index + 1;
     const line = body.insertRow();
-    line.insertCell().textContent = period + ' · ' + time;
+    line.insertCell().textContent = period + ' / ' + time;
     days.forEach((_, day) => {
       const cell = line.insertCell();
       const entries = arranged.flatMap(item => item.slots.filter(slot =>
@@ -235,7 +235,7 @@ function render() {
         for (const slot of slots) {
           const place = slot.location || (zh ? '地点未公布' : 'Location unavailable');
           const weeks = slot.weeks && !week.value
-            ? (zh ? slot.weeks + '周' : 'Weeks ' + slot.weeks) + ' · ' : '';
+            ? (zh ? slot.weeks + '周' : 'Weeks ' + slot.weeks) + ' / ' : '';
           details.add(weeks + place);
         }
         for (const detail of details) {
@@ -468,7 +468,7 @@ element('png').addEventListener('click', () => {
   ctx.font = 'bold 21px system-ui, sans-serif';
   ctx.fillText(document.querySelector('.planner-heading h1').textContent, 14, 28);
   ctx.font = font;
-  ctx.fillText([term.selectedOptions[0]?.text, week.selectedOptions[0]?.text, element('credits').textContent].join(' · '), 14, 52);
+  ctx.fillText([term.selectedOptions[0]?.text, week.selectedOptions[0]?.text, element('credits').textContent].join(' / '), 14, 52);
   let y = titleHeight;
   rows.forEach((row, rowIndex) => {
     row.forEach(({column, span, lines, cards, conflict}) => {
@@ -505,13 +505,13 @@ element('png').addEventListener('click', () => {
   const date = new Intl.DateTimeFormat(document.documentElement.lang, {dateStyle:'medium'}).format(new Date());
   const site = 'https://dearjasker.github.io' + (zh ? '' : '/en') + '/tools/timetable/';
   const dataSource = source.value === 'local'
-    ? (zh ? '教务系统 · 扩展本地采集' : 'University portal · browser capture')
-    : (zh ? '教务系统 · 云端课程快照' : 'University portal · cloud snapshot');
+    ? (zh ? '教务系统 / 扩展本地采集' : 'University portal / browser capture')
+    : (zh ? '教务系统 / 云端课程快照' : 'University portal / cloud snapshot');
   ctx.font = font;
   ctx.fillStyle = '#46564e';
-  ctx.fillText('Cassian Lin · ' + site, 14, gridBottom + 22);
-  ctx.fillText((zh ? '下载日期 ' : 'Downloaded ') + date + '  ·  ' + (zh ? '数据来源 ' : 'Data source ') +
-    dataSource + (selected().some(row => row[13]) ? (zh ? ' · 含手动排课' : ' · includes manual scheduling') : ''),
+  ctx.fillText('Cassian Lin / ' + site, 14, gridBottom + 22);
+  ctx.fillText((zh ? '下载日期 ' : 'Downloaded ') + date + ' / ' + (zh ? '数据来源 ' : 'Data source ') +
+    dataSource + (selected().some(row => row[13]) ? (zh ? ' / 含手动排课' : ' / includes manual scheduling') : ''),
     14, gridBottom + 43);
   canvas.toBlob(blob => {
     if (blob) downloadExport(blob, '.png');
@@ -531,7 +531,7 @@ function addSlot(slot = {}) {
   const entry = element('slot-template').content.firstElementChild.cloneNode(true);
   const field = name => entry.querySelector('[name="' + name + '"]');
   for (const name of ['start', 'end']) {
-    times.forEach((time, index) => field(name).add(new Option((index + 1) + ' · ' + time, index + 1)));
+    times.forEach((time, index) => field(name).add(new Option((index + 1) + ' / ' + time, index + 1)));
     field(name).value = slot[name] ?? 1;
   }
   field('day').value = slot.day ?? 0;
@@ -561,7 +561,7 @@ function editCustomCourse(row) {
   fields.place.value = row[13]?.place ?? '';
   for (const name of ['title', 'credits', 'teacher']) fields[name].readOnly = !isCustom(row);
   const slots = courseSlots(row);
-  customStatus.textContent = zh ? '正在编辑 · ' + row[2] : 'Editing · ' + row[2];
+  customStatus.textContent = zh ? '正在编辑 / ' + row[2] : 'Editing / ' + row[2];
   cancelEdit.hidden = false;
   custom.open = true;
   if (slots.length) {
@@ -608,7 +608,7 @@ customForm.addEventListener('submit', event => {
       weeks ? (zh ? weeks + '周' : 'Weeks ' + weeks) : (zh ? '每周' : 'Every week'),
       zh ? '星期' + days[day] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day],
       zh ? periods + '节' : 'Periods ' + periods, location
-    ].filter(Boolean).join(' · ');
+    ].filter(Boolean).join(' / ');
   }).join('；') || place;
   const row = editingCourse?.slice() ?? [term.value, '', title, '', '', '', zh ? '自定义' : 'Custom',
     '', '', '', '', 'custom-' + crypto.randomUUID(), ''];
@@ -624,7 +624,7 @@ customForm.addEventListener('submit', event => {
     ? rows.map(other => identity(other) === identity(editingCourse) ? row : other)
     : [...rows, row]);
   resetCustomForm();
-  customStatus.textContent = zh ? '已保存 · ' + title : 'Saved · ' + title;
+  customStatus.textContent = zh ? '已保存 / ' + title : 'Saved / ' + title;
 });
 
 {

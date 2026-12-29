@@ -2,7 +2,6 @@
 {{ $zh := eq .Lang "zh" }}
 <article class="article">
   <div class="page-head">
-    <p class="eyebrow">{{ if $zh }}华东师范大学 · 选课{{ else }}ECNU · Course enrollment{{ end }}</p>
     <h1>{{ .Title }}</h1>
     <p class="deck">{{ if $zh }}输入课程人数上限和预选人数，计算参考意愿值。{{ else }}Enter the course capacity and number of applicants to calculate a reference score.{{ end }}</p>
   </div>

@@ -10,7 +10,7 @@ if (!record) {
   const url = pages.dataset.root + file.slice('downloads/study/'.length);
   document.querySelector('#pdf-title').textContent = record.dataset.name;
   const source = document.querySelector('#pdf-source');
-  source.textContent = (zh ? '文件来源 · ECNU 学习资料 · ' : 'Source · ECNU Study Materials · ') + record.dataset.source;
+  source.textContent = (zh ? '文件来源：' : 'Source: ') + record.dataset.source;
   source.hidden = false;
   download.href = url;
   download.download = '';

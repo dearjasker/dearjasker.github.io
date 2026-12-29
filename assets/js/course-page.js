@@ -95,7 +95,7 @@ function render() {
   pageIndicator.textContent = matches.length
     ? (zh ? `第 ${page} / ${lastPage} 页` : `Page ${page} of ${lastPage}`)
     : (zh ? '无匹配课程' : 'No matching courses');
-  status.textContent = zh ? source + ' · ' + matches.length + ' 条结果' : source + ' · Results: ' + matches.length;
+  status.textContent = zh ? source + ' / ' + matches.length + ' 条结果' : source + ' / Results: ' + matches.length;
 }
 
 function refreshFilters() {
@@ -177,12 +177,12 @@ function applySnapshot(snapshot, shared = false) {
     if (shared && !complete) return;
     courses = snapshot.courses;
     source = shared
-      ? (zh ? '共享课表 · 采集于 ' : 'Shared courses · Captured ') + time
-      : (zh ? '课程快照 · 采集于 ' : 'Course snapshot · Captured ') + time;
+      ? (zh ? '共享课表，采集于 ' : 'Shared courses; captured ') + time
+      : (zh ? '课程快照，采集于 ' : 'Course snapshot; captured ') + time;
     if (!complete) {
       source = zh
-        ? '不完整快照 · 尚未与教务系统核对本学期和下学期总数 · 采集于 ' + time
-        : 'Incomplete snapshot · Current and next term totals not verified · Captured ' + time;
+        ? '不完整快照 / 尚未与教务系统核对本学期和下学期总数，采集于 ' + time
+        : 'Incomplete snapshot / Current and next term totals not verified; captured ' + time;
     }
     refreshFilters();
 }

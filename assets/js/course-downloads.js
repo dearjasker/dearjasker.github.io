@@ -10,7 +10,7 @@ const compatible = browser && browser !== 'Safari' && !/Android|iPhone|iPad/i.te
 const browserLabel = document.querySelector('#course-browser');
 if (browser) {
   browserLabel.textContent = (zh ? '检测到：' : 'Detected: ') + browser +
-    (compatible ? '' : (zh ? ' · 请在支持加载此扩展的桌面浏览器中安装' : ' · Install in a supported desktop browser'));
+    (compatible ? '' : (zh ? ' / 请在支持加载此扩展的桌面浏览器中安装' : ' / Install in a supported desktop browser'));
 }
 if (compatible) {
   const recommended = document.querySelector(browser === 'Firefox' ? '#download-firefox' : '#download-chromium');

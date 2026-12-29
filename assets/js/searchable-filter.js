@@ -53,7 +53,7 @@ function searchableFilter(select, zh) {
   function updateLabel() {
     const selected = select.selectedOptions[0]?.textContent ?? '';
     toggle.textContent = selected;
-    toggle.setAttribute('aria-label', labelText + ' · ' + selected);
+    toggle.setAttribute('aria-label', labelText + ' / ' + selected);
   }
 
   select.addEventListener('optionsupdated', updateLabel);

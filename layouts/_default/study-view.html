@@ -6,7 +6,7 @@
   {{ range .Site.Data.study.courses }}
     {{ $course := . }}
     {{ range .files }}
-      <span class="pdf-record" hidden data-file="{{ .path }}" data-name="{{ index .name $lang }}" data-source="{{ index $course.name $lang }} · {{ index $course.term $lang }} · {{ index $course.instructor $lang }}"></span>
+      <span class="pdf-record" hidden data-file="{{ .path }}" data-name="{{ index .name $lang }}" data-source="{{ index $course.name $lang }} / {{ index $course.term $lang }} / {{ index $course.instructor $lang }}"></span>
     {{ end }}
   {{ end }}
   <p id="pdf-status" role="status"></p>
