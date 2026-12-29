@@ -74,6 +74,15 @@ courses:
       - category: exams
         name: {zh: 期中考试, en: Midterm exam}
         path: downloads/study/2026-fall/higher-algebra-i/midterm.pdf
+  - name: {zh: 数学分析II, en: Mathematical Analysis II}
+    term: {zh: 2027春季学期, en: Spring 2027}
+    instructor: {zh: 戴浩晖, en: Dai Haohui}
+  - name: {zh: 高等代数II, en: Higher Algebra II}
+    term: {zh: 2027春季学期, en: Spring 2027}
+    instructor: {zh: 陆俊, en: Lu Jun}
+  - name: {zh: 解析几何, en: Analytic Geometry}
+    term: {zh: 2027春季学期, en: Spring 2027}
+    instructor: {zh: 邹燕清, en: Zou Yanqing}
 categories:
   - {id: notes, zh: 讲义, en: Lecture notes}
   - {id: quizzes, zh: 小测, en: Quizzes}
