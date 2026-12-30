@@ -1,4 +1,4 @@
-updated: "2026-12-29"
+updated: "2026-12-30"
 courses:
   - name: {zh: 数学分析I, en: Mathematical Analysis I}
     term: {zh: 2026秋季学期, en: Fall 2026}
@@ -71,6 +71,9 @@ courses:
       - category: quizzes
         name: {zh: 阶段性小测验卷（3）, en: Quiz 3}
         path: downloads/study/2026-fall/higher-algebra-i/quiz-3.pdf
+      - category: quizzes
+        name: {zh: 阶段性小测验卷（4）, en: Quiz 4}
+        path: downloads/study/2026-fall/higher-algebra-i/quiz-4.pdf
       - category: exams
         name: {zh: 期中考试, en: Midterm exam}
         path: downloads/study/2026-fall/higher-algebra-i/midterm.pdf
