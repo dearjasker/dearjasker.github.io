@@ -62,6 +62,9 @@ courses:
       - category: notes
         name: {zh: 第 4 章 / 线性映射, en: Chapter 4 / Linear maps}
         path: downloads/study/2026-fall/higher-algebra-i/chapter-4.pdf
+      - category: notes
+        name: {zh: 习题课讲义, en: Exercise session notes}
+        path: downloads/study/2026-fall/higher-algebra-i/exercise-session.pdf
       - category: quizzes
         name: {zh: 阶段性小测验卷（1）, en: Quiz 1}
         path: downloads/study/2026-fall/higher-algebra-i/quiz-1.pdf
